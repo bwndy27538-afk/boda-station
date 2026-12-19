@@ -158,7 +158,7 @@
       const j = await r.json().catch(()=>({}));
       if (!r.ok || j.ok === false) throw new Error(j.code || j.error || ('http'+r.status));
       pollToken = j.token;
-      const iv = Math.max(1500, Number(j.poll_after_ms)||2000);
+      const iv = Math.max(3000, Number(j.poll_after_ms)||2000);
       pollTimer = setInterval(()=>pollStatus(p), iv);
       pollStatus(p);
     } catch(e){ fail(e); }
