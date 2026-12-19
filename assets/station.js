@@ -27,7 +27,7 @@ function init(){
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.45;
+  renderer.toneMappingExposure = 1.6;
 
   scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(THEMES.orbit.fog, 0.011);
@@ -50,11 +50,16 @@ function init(){
   station.scale.setScalar(1.15);
   scene.add(station);
 
-  const metal = new THREE.MeshStandardMaterial({ color:0x4a6484, metalness:0.7, roughness:0.35, emissive:new THREE.Color(0x17364e), emissiveIntensity:1.5 });
+  const metal = new THREE.MeshStandardMaterial({ color:0x86a3c4, metalness:0.6, roughness:0.4, emissive:new THREE.Color(0x2a5f86), emissiveIntensity:1.9 });
   const metalB = new THREE.MeshStandardMaterial({ color:0x6b8cb8, metalness:0.85, roughness:0.22, emissive:new THREE.Color(0x2a5580), emissiveIntensity:1.6 });
 
   const hub = new THREE.Mesh(new THREE.SphereGeometry(1.2, 32, 24), metal);
   station.add(hub);
+
+  const band = new THREE.Mesh(new THREE.TorusGeometry(1.24, 0.055, 8, 64), new THREE.MeshBasicMaterial({ color:0xd8f6ff }));
+  band.rotation.x = Math.PI/2.2;
+  station.add(band);
+  station.userData.band = band;
 
   const cage = new THREE.Mesh(new THREE.IcosahedronGeometry(1.62, 1), new THREE.MeshBasicMaterial({ color:0x7fd8ff, wireframe:true, transparent:true, opacity:0.28 }));
   station.add(cage);
@@ -76,14 +81,14 @@ function init(){
 
   ring = new THREE.Mesh(
     new THREE.TorusGeometry(3.1, 0.14, 12, 110),
-    new THREE.MeshStandardMaterial({ color:0x8fb2d8, metalness:0.9, roughness:0.2, emissive:new THREE.Color(THEMES.orbit.a), emissiveIntensity:2.2 })
+    new THREE.MeshStandardMaterial({ color:0xbfd6ee, metalness:0.8, roughness:0.22, emissive:new THREE.Color(THEMES.orbit.a), emissiveIntensity:2.8 })
   );
   ring.rotation.x = 0.38; ring.rotation.z = 0.15;
   station.add(ring);
 
   ring2 = new THREE.Mesh(
     new THREE.TorusGeometry(2.25, 0.055, 8, 90),
-    new THREE.MeshStandardMaterial({ color:0x9fb8e0, metalness:0.9, roughness:0.18, emissive:new THREE.Color(THEMES.orbit.b), emissiveIntensity:2.4 })
+    new THREE.MeshStandardMaterial({ color:0xc6d4f2, metalness:0.8, roughness:0.2, emissive:new THREE.Color(THEMES.orbit.b), emissiveIntensity:3.0 })
   );
   ring2.rotation.x = -0.55; ring2.rotation.z = 0.4;
   station.add(ring2);
@@ -115,7 +120,7 @@ function init(){
 
   // solar panels
   [-1,1].forEach(dir=>{
-    const p = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.035, 1.0), new THREE.MeshStandardMaterial({ color:0x1f4c74, metalness:0.7, roughness:0.3, emissive:new THREE.Color(0x2a76a8), emissiveIntensity:1.5 }));
+    const p = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.035, 1.0), new THREE.MeshStandardMaterial({ color:0x2f6f9e, metalness:0.6, roughness:0.32, emissive:new THREE.Color(0x3a9ad0), emissiveIntensity:1.9 }));
     p.position.set(dir*2.9, 0.62, 0);
     p.rotation.z = dir*0.14;
     station.add(p);
@@ -144,7 +149,7 @@ function init(){
   // distant planet / seafloor
   planet = new THREE.Mesh(
     new THREE.SphereGeometry(16, 32, 24),
-    new THREE.MeshStandardMaterial({ color:0x0d1a29, metalness:0.2, roughness:0.95, emissive:new THREE.Color(0x0d2233), emissiveIntensity:0.9 })
+    new THREE.MeshStandardMaterial({ color:0x14314a, metalness:0.15, roughness:0.95, emissive:new THREE.Color(0x123a52), emissiveIntensity:1.1 })
   );
   planet.position.set(-6, -17, -6);
   scene.add(planet);
@@ -232,6 +237,7 @@ function loop(){
     station.userData.nodes.color.copy(cur.b);
     station.userData.antTip.material.color.copy(cur.c);
     if (station.userData.cage) station.userData.cage.material.color.copy(cur.a);
+    if (station.userData.band) station.userData.band.material.color.copy(cur.part);
   }
 
   if (station){

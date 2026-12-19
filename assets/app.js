@@ -145,7 +145,7 @@
     const row = document.createElement('div');
     row.className = 'track';
     row.innerHTML =
-      '<img loading="lazy" src="'+(t.art||'assets/icon-192.png')+'" alt="">'+
+      '<img loading="lazy" src="'+(t.art||'assets/icon-192.png')+'" alt="" onerror="this.onerror=null;this.src=\'assets/icon-192.png\'">'+
       '<div class="tmeta"><b></b><span></span></div>'+
       '<div class="tbtns">'+
         '<button class="ibtn play" title="تشغيل">▶</button>'+
