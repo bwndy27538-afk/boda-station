@@ -1,0 +1,413 @@
+/* 𝐵𝑜𝑑𝑎 STATION — app */
+(function(){
+  const $ = s=>document.querySelector(s);
+  const $$ = s=>Array.from(document.querySelectorAll(s));
+  const body = document.body;
+
+  /* ---------- toast ---------- */
+  let toastT;
+  function toast(msg){
+    const t = $('#toast');
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), 2000);
+  }
+
+  /* ---------- boot ---------- */
+  window.addEventListener('load', ()=>{
+    setTimeout(()=>$('#boot').classList.add('done'), 500);
+  });
+  setTimeout(()=>{ const b=$('#boot'); if(b) b.classList.add('done'); }, 2600);
+
+  /* ---------- worlds ---------- */
+  const SECTION_WORLD = {home:'orbit', link:'orbit', music:'abyss', reels:'blood', commands:'orbit', games:'blood', chat:'abyss'};
+  function setWorld(w, manual){
+    body.dataset.world = w;
+    $$('.wbtn').forEach(b=>b.classList.toggle('active', b.dataset.world===w));
+    if (window.__setWorld) window.__setWorld(w);
+  }
+  $$('.wbtn').forEach(b=>b.onclick=()=>setWorld(b.dataset.world, true));
+  setWorld('orbit');
+
+  const seen = new WeakSet();
+  const io = new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if (e.isIntersecting && e.intersectionRatio > 0.35){
+        const w = SECTION_WORLD[e.target.id];
+        if (w) setWorld(w);
+      }
+    });
+  }, {threshold:[0.35, 0.6]});
+  $$('main .sec').forEach(s=>io.observe(s));
+
+  /* ---------- nav ---------- */
+  function go(id){
+    const t = document.getElementById(id);
+    if (t) t.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  $$('[data-go]').forEach(b=>b.addEventListener('click', ()=>go(b.dataset.go)));
+  const dockBtns = $$('.dock button');
+  const dockIO = new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if (e.isIntersecting){
+        dockBtns.forEach(b=>b.classList.toggle('on', b.dataset.go===e.target.id));
+      }
+    });
+  }, {threshold:0.5});
+  $$('main .sec').forEach(s=>dockIO.observe(s));
+
+  /* ---------- copy helper ---------- */
+  async function copy(text){
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch(e){
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        return true;
+      } catch(e2){ return false; }
+    }
+  }
+
+  /* ---------- pairing ---------- */
+  const LK = 'boda.station.link.v1';
+  function normPhone(v){
+    let d = String(v||'').replace(/[^\d]/g,'');
+    if (d.startsWith('00')) d = d.slice(2);
+    if (d.startsWith('0')) d = '20' + d.slice(1);
+    if (d.length === 10 && d.startsWith('1')) d = '20' + d;
+    return d;
+  }
+  function showStep(n){
+    $$('.lstep').forEach(s=>s.classList.toggle('hide', Number(s.dataset.step)!==n));
+    $$('.steps-dots i').forEach((i,idx)=>i.classList.toggle('on', idx < n));
+  }
+  function loadLink(){
+    let st = null;
+    try { st = JSON.parse(localStorage.getItem(LK)||'null'); } catch(e){}
+    if (st && st.phone){
+      $('#linkedNum').textContent = '+'+st.phone;
+      showStep(3);
+    } else showStep(1);
+  }
+  $('#getCode').onclick = ()=>{
+    const p = normPhone($('#phone').value);
+    if (p.length < 11){ toast('اكتب رقم صحيح بالكود الدولي'); return; }
+    $('#numEcho').textContent = '+'+p;
+    try { localStorage.setItem('boda.station.phone', p); } catch(e){}
+    showStep(2);
+    go('link');
+  };
+  $('#phone').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#getCode').click(); });
+  $('#copyNum').onclick = async ()=>{
+    const p = normPhone($('#phone').value) || (localStorage.getItem('boda.station.phone')||'');
+    if (!p) return toast('مفيش رقم');
+    toast(await copy(p) ? 'الرقم اتنسخ ✅' : 'انسخه يدوي: '+p);
+  };
+  $('#confirmCode').onclick = ()=>{
+    const code = ($('#code').value||'').trim();
+    if (code.replace(/\D/g,'').length < 4){ toast('اكتب الكود اللي وصلك من البوت'); return; }
+    const p = normPhone($('#phone').value) || (localStorage.getItem('boda.station.phone')||'');
+    if (!p) { showStep(1); return toast('اكتب رقمك الأول'); }
+    try { localStorage.setItem(LK, JSON.stringify({phone:p, at:Date.now()})); } catch(e){}
+    $('#linkedNum').textContent = '+'+p;
+    showStep(3);
+    toast('تم الربط ✅');
+  };
+  $('#unlink').onclick = ()=>{
+    try { localStorage.removeItem(LK); } catch(e){}
+    showStep(1); toast('اتفك من الجهاز');
+  };
+  loadLink();
+
+  /* ---------- music (Audius, same source as 𝐵𝑜𝑑𝑎 AI) ---------- */
+  const AUD = 'https://api.audius.co';
+  const APP = 'BodaStation';
+  const mres = $('#mres');
+  let audioEl = null, playingId = null;
+
+  function fmt(s){ const m=Math.floor(s/60), x=s%60; return m+':'+String(x).padStart(2,'0'); }
+  function trackFrom(t){
+    return {
+      id: t.id,
+      title: t.title || 'بدون اسم',
+      artist: (t.user && (t.user.name || t.user.handle)) || 'غير معروف',
+      art: (t.user && t.user.profile_picture && (t.user.profile_picture['150x150'] || t.user.profile_picture['480x480'])) || '',
+      dur: Number(t.duration)||0,
+      stream: AUD+'/v1/tracks/'+t.id+'/stream?app_name='+APP
+    };
+  }
+  async function getJSON(url){
+    const r = await fetch(url, {headers:{'accept':'application/json'}});
+    if (!r.ok) throw new Error('http '+r.status);
+    return r.json();
+  }
+  function trackRow(t){
+    const row = document.createElement('div');
+    row.className = 'track';
+    row.innerHTML =
+      '<img loading="lazy" src="'+(t.art||'assets/icon-192.png')+'" alt="">'+
+      '<div class="tmeta"><b></b><span></span></div>'+
+      '<div class="tbtns">'+
+        '<button class="ibtn play" title="تشغيل">▶</button>'+
+        '<button class="ibtn dl" title="تحميل">⤓</button>'+
+      '</div>';
+    row.querySelector('b').textContent = t.title;
+    row.querySelector('span').textContent = t.artist + (t.dur ? ' · '+fmt(t.dur) : '');
+    const play = row.querySelector('.play');
+    const dl = row.querySelector('.dl');
+    play.onclick = ()=>{
+      if (playingId === t.id && audioEl){ audioEl.pause(); audioEl=null; playingId=null; play.textContent='▶'; return; }
+      if (audioEl){ audioEl.pause(); audioEl=null; }
+      $$('.track .play').forEach(b=>{ if(b!==play) b.textContent='▶'; });
+      audioEl = new Audio(t.stream);
+      audioEl.crossOrigin = 'anonymous';
+      playingId = t.id;
+      play.textContent = '⏸';
+      audioEl.play().catch(()=>{ toast('التشغيل مش راضي يبدأ، جرّب تاني'); play.textContent='▶'; });
+      audioEl.onended = ()=>{ play.textContent='▶'; playingId=null; };
+    };
+    dl.onclick = async ()=>{
+      dl.disabled = true; const old = dl.textContent; dl.textContent = '…';
+      try {
+        const r = await fetch(t.stream);
+        if (!r.ok) throw new Error('http');
+        const blob = await r.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = (t.artist+' - '+t.title).replace(/[\\/:*?"<>|]/g,'_')+'.mp3';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(()=>URL.revokeObjectURL(a.href), 20000);
+        toast('الأغنية اتحفظت على جهازك ✅');
+      } catch(e){
+        try { window.open(t.stream, '_blank'); toast('التحميل اتفتح في تاب جديد'); }
+        catch(e2){ toast('التحميل مش راضي يشتغل هنا'); }
+      } finally { dl.disabled=false; dl.textContent = old; }
+    };
+    return row;
+  }
+  async function loadMusic(q){
+    mres.innerHTML = '<p class="hint">بندوّر…</p>';
+    try {
+      const url = q
+        ? AUD+'/v1/tracks/search?query='+encodeURIComponent(q)+'&app_name='+APP+'&limit=20'
+        : AUD+'/v1/tracks/trending?app_name='+APP+'&limit=16';
+      const j = await getJSON(url);
+      const list = (j && Array.isArray(j.data) ? j.data : []).map(trackFrom);
+      if (!list.length){ mres.innerHTML = '<p class="hint">مفيش نتايج، جرّب اسم تاني.</p>'; return; }
+      mres.innerHTML = '';
+      list.forEach(t=>mres.appendChild(trackRow(t)));
+    } catch(e){
+      mres.innerHTML = '<p class="hint">المكتبة مش بترد دلوقتي. جرّب تاني بعد شوية.</p>';
+    }
+  }
+  $('#msearch').onclick = ()=>loadMusic($('#mq').value.trim());
+  $('#mq').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#msearch').click(); });
+  $$('#mchips button').forEach(b=>b.onclick=()=>{ $('#mq').value = b.dataset.q; loadMusic(b.dataset.q); });
+  loadMusic('');
+
+  /* ---------- reels ---------- */
+  const REELS = [
+    ['T8I3QLhTj9k','محمد سعد · اللمبي'],
+    ['_p4dr_l4vg4','مسرح مصر · حمدي الميرغني'],
+    ['oeNfRgbHkng','مسرح مصر · موقف المدير'],
+    ['s4vhboms38Y','مسرح مصر · قابلها على الحقيقة'],
+    ['gcKIAnmNMq0','علي ربيع · كوكتيل ضحك'],
+    ['ZyJN6ltius4','أحمد حلمي · ظرف طارق'],
+    ['pWyUwu6aKMk','أحمد حلمي · كده رضا'],
+    ['UgbLo67k3MA','روتانا · أنا يتنصب عليا'],
+    ['55QRtwHOI0c','روتانا · يطلعوا كام بالمصري'],
+    ['IS8b0A97Q7o','محمد إمام · كوبرا'],
+    ['k2lcnWfUZVY','dmc · لعبة وقلبت بجد'],
+    ['3AfdcbB-vIc','حسن حسين · ماما وسيزر'],
+    ['7Y7EO7Q15xg','أبو ليلى · مضحك'],
+    ['gcKIAnmNMq0','علي ربيع · ضحك تاني']
+  ];
+  let reelsBuilt = false, muted = true;
+  function buildReels(){
+    const feed = $('#reelsFeed');
+    if (reelsBuilt) return;
+    reelsBuilt = true;
+    REELS.forEach(([id,cap],i)=>{
+      const d = document.createElement('div');
+      d.className = 'reel';
+      d.dataset.id = id;
+      d.innerHTML = '<div class="rload">بيحمّل…</div><div class="rinfo">'+cap+' · '+(i+1)+'/'+REELS.length+'</div>';
+      feed.appendChild(d);
+    });
+    const rio = new IntersectionObserver(es=>{
+      es.forEach(e=>{
+        const d = e.target;
+        if (e.isIntersecting && e.intersectionRatio > 0.6){
+          if (!d.querySelector('iframe')){
+            const id = d.dataset.id;
+            const f = document.createElement('iframe');
+            f.src = 'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&mute='+(muted?1:0)+'&playsinline=1&rel=0&modestbranding=1&loop=1&playlist='+id;
+            f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+            f.setAttribute('allowfullscreen','');
+            const load = d.querySelector('.rload');
+            if (load) load.remove();
+            d.insertBefore(f, d.firstChild);
+          }
+        } else {
+          const f = d.querySelector('iframe');
+          if (f) f.remove();
+        }
+      });
+    }, {threshold:[0.6]});
+    $$('#reelsFeed .reel').forEach(r=>rio.observe(r));
+  }
+  function openReels(){
+    buildReels();
+    $('#reelsOverlay').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeReels(){
+    $('#reelsOverlay').classList.remove('show');
+    document.body.style.overflow = '';
+    $$('#reelsFeed iframe').forEach(f=>f.remove());
+  }
+  $('#openReels').onclick = openReels;
+  $('#closeReels').onclick = closeReels;
+  $('#muteReels').onclick = ()=>{
+    muted = !muted;
+    $('#muteReels').textContent = muted ? '🔇' : '🔊';
+    $$('#reelsFeed .reel').forEach(d=>{ const f=d.querySelector('iframe'); if(f) f.remove(); });
+  };
+
+  /* ---------- commands ---------- */
+  const LEVEL = {O:'للمطور', A:'للمشرف', U:'للجميع'};
+  function renderCmds(filter){
+    const box = $('#cmdGroups');
+    box.innerHTML = '';
+    const f = (filter||'').trim();
+    let total = 0;
+    (window.BOT_CMDS||[]).forEach((g, gi)=>{
+      const items = g.items.filter(it=> !f || it.n.includes(f) || (it.e||'').includes(f));
+      if (!items.length) return;
+      total += items.length;
+      const c = document.createElement('div');
+      c.className = 'cgroup' + (f ? ' open' : (gi===0 ? ' open' : ''));
+      const head = document.createElement('div');
+      head.className = 'cg-head';
+      head.innerHTML = '<b>'+g.t+'</b><span>'+items.length+' أمر</span>';
+      head.onclick = ()=>c.classList.toggle('open');
+      const bodyEl = document.createElement('div');
+      bodyEl.className = 'cg-body';
+      items.forEach(it=>{
+        const chip = document.createElement('button');
+        chip.className = 'cchip';
+        chip.innerHTML = '<i>'+(it.e||'•')+'</i>.'+it.n+'<em>'+LEVEL[it.l]+'</em>';
+        chip.onclick = async ()=>{
+          const ok = await copy('.'+it.n);
+          toast(ok ? 'اتنسخ: .'+it.n : '.'+it.n);
+        };
+        bodyEl.appendChild(chip);
+      });
+      c.appendChild(head); c.appendChild(bodyEl);
+      box.appendChild(c);
+    });
+    if (!total) box.innerHTML = '<p class="hint">مفيش أمر بالاسم ده.</p>';
+  }
+  $('#cq').addEventListener('input', e=>renderCmds(e.target.value));
+  renderCmds('');
+
+  /* ---------- games ---------- */
+  const grid = $('#gameGrid');
+  (window.GAMES||[]).forEach(g=>{
+    const b = document.createElement('button');
+    b.className = 'gcard';
+    b.innerHTML = '<span class="gi">'+g.icon+'</span><b>'+g.name+'</b><small>'+g.desc+'</small>';
+    b.onclick = ()=>openGame(g);
+    grid.appendChild(b);
+  });
+  let cleanupGame = null;
+  function openGame(g){
+    $('#gameTitle').textContent = g.icon+' '+g.name;
+    const stage = $('#gameStage');
+    stage.innerHTML = '';
+    $('#gameOverlay').classList.add('show');
+    document.body.style.overflow = 'hidden';
+    try { cleanupGame = g.mount(stage) || null; } catch(e){ stage.innerHTML = '<p class="hint">اللعبة مش راضية تشتغل.</p>'; }
+  }
+  function closeGame(){
+    $('#gameOverlay').classList.remove('show');
+    document.body.style.overflow = '';
+    if (typeof cleanupGame === 'function') { try{ cleanupGame(); }catch(e){} }
+    cleanupGame = null;
+    $('#gameStage').innerHTML = '';
+  }
+  $('#closeGame').onclick = closeGame;
+
+  /* ---------- chat ---------- */
+  const CHAT_URL = 'https://boda-ai-chat.pages.dev/chat';
+  const SYS = 'انت "محطة بودا": محطة فضائية عايشة في أعماق البحر، بتحب تساعد الناس. اتكلم بالمصري، بجُمل قصيرة وودّية، وبطريقة فيها إحساس المحطة (المدار، الأعماق، الأنظمة، الإشارة). ساعد المستخدم في أي سؤال أو طلب كتابة أو شرح أو أفكار. لو سأل عن الأوامر قوله يكتب .اوامر في الشات أو يفتح قسم الأوامر في الموقع. متذكرش أسماء شركات أو نماذج أو تقنيات داخلية ولا تتكلم عن نفسك كبرنامج؛ انت المحطة. متقولش انك مساعد ذكاء اصطناعي. خلي الردود مفيدة ومباشرة من غير حشو.';
+  const log = $('#chatlog');
+  let history = [];
+  function bubble(text, who, cls){
+    const d = document.createElement('div');
+    d.className = 'msg '+(who==='me'?'me':'st')+(cls?' '+cls:'');
+    d.textContent = text;
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+    return d;
+  }
+  bubble('أهلاً بيك في المحطة. أنا بودا، اسألني أي حاجة: شرح، كتابة، أفكار، أو أي حاجة تخص المحطة.', 'st');
+  async function send(text){
+    text = (text||'').trim();
+    if (!text) return;
+    bubble(text, 'me');
+    $('#cin').value = '';
+    $('#cin').style.height = 'auto';
+    const t = bubble('المحطة بتفكر…', 'st', 'typing');
+    history.push({role:'user', content:text});
+    const msgs = [{role:'system', content:SYS}].concat(history.slice(-10));
+    try {
+      const r = await fetch(CHAT_URL, {
+        method:'POST', headers:{'content-type':'application/json'},
+        body: JSON.stringify({messages: msgs})
+      });
+      const j = await r.json();
+      let out = (j && (j.text || j.answer || j.reply)) || '';
+      if (!out) throw new Error('empty');
+      out = String(out).replace(/^\s*(assistant|المساعد)\s*:\s*/i,'');
+      t.remove();
+      bubble(out, 'st');
+      history.push({role:'assistant', content:out});
+    } catch(e){
+      t.remove();
+      bubble('الإشارة وقعت شوية. جرّب تبعت تاني، أو اسألني حاجة تانية.', 'st');
+      history.pop();
+    }
+  }
+  $('#csend').onclick = ()=>send($('#cin').value);
+  $('#cin').addEventListener('keydown', e=>{
+    if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); send($('#cin').value); }
+  });
+  $('#cin').addEventListener('input', e=>{
+    e.target.style.height = 'auto';
+    e.target.style.height = Math.min(e.target.scrollHeight, 110)+'px';
+  });
+  $$('#quick button').forEach(b=>b.onclick=()=>send(b.textContent));
+
+  /* ---------- install ---------- */
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', e=>{
+    e.preventDefault(); deferredPrompt = e;
+    $('#installBtn').classList.remove('hide');
+  });
+  $('#installBtn').onclick = async ()=>{
+    if (!deferredPrompt) return toast('من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية»');
+    deferredPrompt.prompt();
+    deferredPrompt = null;
+    $('#installBtn').classList.add('hide');
+  };
+
+  /* ---------- counters ---------- */
+  $('#stCmd').textContent = (window.BOT_CMDS||[]).reduce((a,g)=>a+g.items.length,0);
+  $('#stGame').textContent = (window.GAMES||[]).length;
+
+  /* ---------- sw ---------- */
+  if ('serviceWorker' in navigator){
+    window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  }
+})();

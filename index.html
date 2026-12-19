@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>boda</title>
+<meta name="description" content="محطة بودا — محطة فضائية في أعماق البحر. اربط البوت، حمّل أغاني، اتفرج على ريلز، العب، واتكلم مع المحطة.">
+<meta property="og:title" content="boda">
+<meta property="og:description" content="محطة فضائية في أعماق البحر — ربط البوت، تحميل أغاني، ريلز، ألعاب، وشات المحطة.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://bwndy27538-afk.github.io/boda-station/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#05070d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div class="vignette"></div>
+
+<div id="boot" class="boot">
+  <div class="boot-ring"></div>
+  <div class="boot-txt">بنجهّز المحطة…</div>
+  <div class="boot-bar"><i></i></div>
+</div>
+
+<header class="topbar">
+  <div class="brand"><span class="logo">𝐵𝑜𝑑𝑎</span><span class="sub">STATION</span></div>
+  <div class="worlds" id="worlds">
+    <button class="wbtn active" data-world="orbit">مدار</button>
+    <button class="wbtn" data-world="blood">دم</button>
+    <button class="wbtn" data-world="abyss">أعماق</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="sec hero">
+    <div class="hero-in">
+      <div class="tag">محطة فضائية · تصميم دموي · أعماق بحار</div>
+      <h1>محطة <span class="grad">بودا</span></h1>
+      <p class="lead">محطة عائمة بين المدار وأعماق البحر، بتنزف ضو. من هنا تربط البوت على رقمك، تحمّل أغاني، تتفرج على ريلز، تلعب، وتتكلم مع المحطة نفسها.</p>
+      <div class="cta">
+        <button class="btn primary" data-go="link">اربط البوت</button>
+        <button class="btn ghost" data-go="reels">افتح الريلز</button>
+      </div>
+      <div class="stats">
+        <div><b id="stCmd">60</b><span>أمر بوت</span></div>
+        <div><b id="stGame">10</b><span>لعبة</span></div>
+        <div><b>3</b><span>عوالم</span></div>
+      </div>
+    </div>
+    <div class="scroll-hint">انزل لتحت ↓</div>
+  </section>
+
+  <section id="link" class="sec">
+    <div class="sec-head">
+      <span class="kicker">01 — الربط</span>
+      <h2>اربط البوت على رقمك</h2>
+      <p>اكتب رقمك، خد كود الربط، دخّله في واتساب، وخلاص. البوت يبقى شغال على رقمك انت.</p>
+    </div>
+
+    <div class="card link-card">
+      <div class="steps-dots"><i class="on"></i><i></i><i></i><i></i></div>
+
+      <div class="lstep" data-step="1">
+        <label class="fl">رقمك بالواتساب</label>
+        <div class="row">
+          <input id="phone" class="inp" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel">
+          <button id="getCode" class="btn primary sm">اطلب كود الربط</button>
+        </div>
+        <p class="hint">اكتب الرقم كامل بعلامة الدولة، مثال: 201234567890</p>
+      </div>
+
+      <div class="lstep hide" data-step="2">
+        <div class="mini-head"><span>1) افتح البوت على تيليجرام</span></div>
+        <p class="hint">دوس «🟢 ربط رقم جديد»، وابعت له رقمك: <b id="numEcho" class="mono"></b></p>
+        <div class="row">
+          <a class="btn primary sm" id="tgLink" href="https://t.me/BodaDarkPanelBot" target="_blank" rel="noopener">افتح البوت</a>
+          <button class="btn ghost sm" id="copyNum">انسخ رقمي</button>
+        </div>
+        <div class="mini-head"><span>2) هتوصلك رسالة فيها كود الربط</span></div>
+        <p class="hint">انسخ الكود وحطه هنا:</p>
+        <div class="row">
+          <input id="code" class="inp mono" placeholder="XXXX-XXXX" autocomplete="one-time-code">
+          <button id="confirmCode" class="btn primary sm">تأكيد الربط</button>
+        </div>
+        <div class="mini-head"><span>3) دخّل الكود في واتساب</span></div>
+        <p class="hint">واتساب ← الإعدادات ← الأجهزة المرتبطة ← ربط جهاز ← «الربط برقم الهاتف» ← اكتب الكود.</p>
+      </div>
+
+      <div class="lstep hide" data-step="3">
+        <div class="ok-big">رقمك اتربط ✅</div>
+        <p class="hint">المحطة بقت على رقم <b id="linkedNum" class="mono"></b>. ابعت <span class="mono">.اوامر</span> في أي شات والبوت هيرد عليك.</p>
+        <div class="row">
+          <a class="btn primary sm" href="https://wa.me/201147736503" target="_blank" rel="noopener">كلّم المطور</a>
+          <button class="btn ghost sm" id="unlink">فك الربط</button>
+        </div>
+      </div>
+    </div>
+    <p class="fine">الربط بيتم من البوت الرسمي على تيليجرام، والمحطة بتسجّل حالة الربط على جهازك انت بس.</p>
+  </section>
+
+  <section id="music" class="sec">
+    <div class="sec-head">
+      <span class="kicker">02 — الصوت</span>
+      <h2>تحميل الأغاني</h2>
+      <p>نفس مصدر تطبيق 𝐵𝑜𝑑𝑎 AI: ابحث، اسمع، ونزّل الأغنية كاملة على جهازك.</p>
+    </div>
+    <div class="row search-row">
+      <input id="mq" class="inp" placeholder="اسم الأغنية أو المطرب…">
+      <button id="msearch" class="btn primary sm">دوّر</button>
+    </div>
+    <div class="chips" id="mchips">
+      <button data-q="عمرو دياب">عمرو دياب</button>
+      <button data-q="محمد رمضان">محمد رمضان</button>
+      <button data-q="تامر حسني">تامر حسني</button>
+      <button data-q="شيرين">شيرين</button>
+      <button data-q="كايروكي">كايروكي</button>
+      <button data-q="rap masry">راب مصري</button>
+    </div>
+    <div id="mres" class="mres"></div>
+    <p class="fine">التشغيل والتحميل من مكتبة عامة مفتوحة، وبيشتغل على المتصفح على طول.</p>
+  </section>
+
+  <section id="reels" class="sec">
+    <div class="sec-head">
+      <span class="kicker">03 — الريلز</span>
+      <h2>ريلز المحطة</h2>
+      <p>شاشة كاملة، سكرول زي تيك توك، كوميدي مصري على طول.</p>
+    </div>
+    <button class="reels-poster" id="openReels">
+      <span class="rp-glow"></span>
+      <span class="rp-play">▶</span>
+      <span class="rp-t">افتح الريلز</span>
+      <span class="rp-s">١٤ فيديو كوميدي مصري</span>
+    </button>
+  </section>
+
+  <section id="commands" class="sec">
+    <div class="sec-head">
+      <span class="kicker">04 — الأوامر</span>
+      <h2>أوامر البوت</h2>
+      <p>كل أوامر البوت في مكان واحد. دوس على أي أمر يتنسخ على طول، وابعته في الشات.</p>
+    </div>
+    <div class="row search-row">
+      <input id="cq" class="inp" placeholder="دوّر على أمر…">
+    </div>
+    <div id="cmdGroups" class="cmd-groups"></div>
+  </section>
+
+  <section id="games" class="sec">
+    <div class="sec-head">
+      <span class="kicker">05 — الألعاب</span>
+      <h2>العاب المحطة</h2>
+      <p>العاب سريعة تشتغل على الموبايل والكمبيوتر من غير تحميل.</p>
+    </div>
+    <div id="gameGrid" class="game-grid"></div>
+  </section>
+
+  <section id="chat" class="sec">
+    <div class="sec-head">
+      <span class="kicker">06 — المحطة</span>
+      <h2>اتكلم مع المحطة</h2>
+      <p>المحطة بترد عليك وبتساعدك في أي حاجة، وبتحوّل بين طرقها لوحدها لو حاجة وقعت.</p>
+    </div>
+    <div class="chat">
+      <div id="chatlog" class="chatlog"></div>
+      <div class="quick" id="quick">
+        <button>اشرحلي المحطة دي</button>
+        <button>إيه أوامر البوت؟</button>
+        <button>اقترح لعبة ألعبها</button>
+        <button>اكتبلي نكتة بحرية</button>
+      </div>
+      <div class="row chat-row">
+        <textarea id="cin" class="inp" rows="1" placeholder="اكتب رسالتك للمحطة…"></textarea>
+        <button id="csend" class="btn primary sm">إرسال</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="fbrand">𝐵𝑜𝑑𝑎 <span>STATION</span></div>
+      <a class="btn primary" href="https://wa.me/201147736503?text=%D8%AC%D8%A7%D9%8A%D9%84%D9%83%20%D9%85%D9%86%20%D9%85%D8%AD%D8%B7%D8%A9%20%D8%A8%D9%88%D8%AF%D8%A7" target="_blank" rel="noopener">واتساب المطور · 201147736503</a>
+      <button id="installBtn" class="btn ghost hide">ثبّت المحطة على جهازك</button>
+      <p class="fine">Developed by Boda · محطة بودا</p>
+    </div>
+  </footer>
+</main>
+
+<nav class="dock" id="dock">
+  <button data-go="home" class="on">⌂<span>الرئيسية</span></button>
+  <button data-go="link">🔗<span>ربط</span></button>
+  <button data-go="music">🎵<span>أغاني</span></button>
+  <button data-go="reels">▶<span>ريلز</span></button>
+  <button data-go="commands">☰<span>أوامر</span></button>
+  <button data-go="games">🎮<span>ألعاب</span></button>
+  <button data-go="chat">✦<span>المحطة</span></button>
+</nav>
+
+<div id="reelsOverlay" class="overlay">
+  <div class="reels-head"><button id="closeReels" class="x">✕</button><span>ريلز المحطة</span><button id="muteReels" class="x">🔊</button></div>
+  <div id="reelsFeed" class="reels-feed"></div>
+</div>
+
+<div id="gameOverlay" class="overlay">
+  <div class="reels-head"><button id="closeGame" class="x">✕</button><span id="gameTitle">لعبة</span><span style="width:34px"></span></div>
+  <div id="gameStage" class="game-stage"></div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script type="module" src="assets/station.js"></script>
+<script src="assets/commands.js"></script>
+<script src="assets/games.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
