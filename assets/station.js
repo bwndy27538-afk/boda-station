@@ -33,7 +33,7 @@ function init(){
   scene.fog = new THREE.FogExp2(THEMES.orbit.fog, 0.02);
 
   camera = new THREE.PerspectiveCamera(50, window.innerWidth/window.innerHeight, 0.1, 300);
-  camera.position.set(0, 1.4, 9.5);
+  camera.position.set(0, 2.9, 9.5);
 
   clock = new THREE.Clock();
   applyTheme(THEMES.orbit, true);
@@ -42,18 +42,18 @@ function init(){
   const key = new THREE.DirectionalLight(0xbfe9ff, 2.4); key.position.set(6, 8, 6); scene.add(key);
   const rim = new THREE.DirectionalLight(0xff2d55, 1.6); rim.position.set(-7, -2, -5); scene.add(rim);
   const fill = new THREE.DirectionalLight(0x7a5cff, 1.1); fill.position.set(0, -6, 3); scene.add(fill);
-  core = new THREE.PointLight(THEMES.orbit.a, 9, 22, 2); core.position.set(0, -3.2, 0); scene.add(core);
+  core = new THREE.PointLight(THEMES.orbit.a, 9, 22, 2); core.position.set(0, -4.0, 0); scene.add(core);
 
   /* station as a horizon object */
   station = new THREE.Group();
-  station.position.set(0, -3.55, 0);
+  station.position.set(0, -4.3, 0);
   station.scale.setScalar(1.15);
   scene.add(station);
 
   const metal = new THREE.MeshStandardMaterial({ color:0x33465e, metalness:0.85, roughness:0.32, emissive:new THREE.Color(0x0c1d2c), emissiveIntensity:1.2 });
   const metalB = new THREE.MeshStandardMaterial({ color:0x46608a, metalness:1, roughness:0.2, emissive:new THREE.Color(0x1a3a5c), emissiveIntensity:1.1 });
 
-  const hub = new THREE.Mesh(new THREE.IcosahedronGeometry(1.35, 1), metal);
+  const hub = new THREE.Mesh(new THREE.IcosahedronGeometry(1.55, 1), metal);
   station.add(hub);
 
   const coreMesh = new THREE.Mesh(
@@ -232,7 +232,7 @@ function loop(){
   if (station){
     station.rotation.y += dt * 0.14;
     station.rotation.z = Math.sin(T*0.25)*0.03;
-    station.position.y = -3.55 + Math.sin(T*0.6)*0.14;
+    station.position.y = -4.3 + Math.sin(T*0.6)*0.14;
   }
   if (ring) ring.rotation.z += dt*0.2;
   if (ring2) ring2.rotation.z -= dt*0.35;
@@ -258,10 +258,10 @@ function loop(){
   if (planet) planet.rotation.y += dt*0.01;
 
   const targetX = pointer.x * 0.55;
-  const targetY = 1.4 - pointer.y * 0.35 - Math.min(scrollY/window.innerHeight, 4)*0.3;
+  const targetY = 2.9 - pointer.y * 0.35 - Math.min(scrollY/window.innerHeight, 4)*0.3;
   camera.position.x += (targetX - camera.position.x) * 0.05;
   camera.position.y += (targetY - camera.position.y) * 0.05;
-  camera.lookAt(0, -1.2, 0);
+  camera.lookAt(0, -2.9, 0);
 
   renderer.render(scene, camera);
 }
