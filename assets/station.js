@@ -28,7 +28,7 @@ function init(){
   scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(THEMES.orbit.fog, 0.012);
   camera = new THREE.PerspectiveCamera(48, innerWidth/innerHeight, 0.1, 400);
-  camera.position.set(0, 0.6, 10.5);
+  camera.position.set(0, 0.9, 10.5);
   clock = new THREE.Clock();
   setT(THEMES.orbit, true);
 
@@ -39,7 +39,8 @@ function init(){
 
   /* ---------- the station ---------- */
   station = new THREE.Group();
-  station.position.set(0, -1.9, 0);
+  station.position.set(0, -2.75, 0);
+  station.scale.setScalar(0.66);
   scene.add(station);
 
   const hull = new THREE.MeshStandardMaterial({ color:0x93a9c4, metalness:0.75, roughness:0.42, emissive:new THREE.Color(0x1d3c56), emissiveIntensity:1.1 });
@@ -49,7 +50,7 @@ function init(){
 
   // big habitat ring
   ringGroup = new THREE.Group();
-  ringGroup.rotation.x = 1.15;
+  ringGroup.rotation.x = 1.02;
   ringGroup.rotation.z = 0.22;
   station.add(ringGroup);
 
@@ -183,7 +184,7 @@ function loop(){
   station.rotation.y += dt*0.10;
   ringGroup.rotation.z += dt*0.055;
   spire.rotation.y -= dt*0.18;
-  station.position.y = -1.9 + Math.sin(T*0.55)*0.10;
+  station.position.y = -2.75 + Math.sin(T*0.55)*0.08;
   const blink = 0.6 + Math.abs(Math.sin(T*1.7))*0.8;
   halo.scale.setScalar(1 + Math.sin(T*1.3)*0.05);
   halo.material.opacity = 0.07 + Math.abs(Math.sin(T*1.7))*0.05;
@@ -201,10 +202,10 @@ function loop(){
   particles.rotation.y += dt*0.012;
   stars.rotation.y += dt*0.004;
 
-  const tx = pointer.x*0.5, ty = 0.6 - pointer.y*0.3 - Math.min(scrollY/innerHeight,4)*0.25;
+  const tx = pointer.x*0.5, ty = 0.9 - pointer.y*0.3 - Math.min(scrollY/innerHeight,4)*0.25;
   camera.position.x += (tx-camera.position.x)*0.05;
   camera.position.y += (ty-camera.position.y)*0.05;
-  camera.lookAt(0, -1.3, 0);
+  camera.lookAt(0, -1.9, 0);
   renderer.render(scene, camera);
 }
 
