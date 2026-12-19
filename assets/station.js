@@ -6,7 +6,7 @@ const THEMES = {
   blood: { a:0xff2d55, b:0xff6b3d, c:0x38e8ff, fog:0x0a0306, part:0xff9aa8, win:0xffd6dc },
   abyss: { a:0x19d3c5, b:0x2f7dff, c:0x7affd1, fog:0x02090e, part:0x8bffe4, win:0xd6fff6 }
 };
-let renderer, scene, camera, station, ringGroup, spire, halo, planet, atmo, particles, stars, clock;
+let renderer, scene, camera, station, ringGroup, ring, spire, halo, planet, atmo, particles, stars, clock;
 let world = 'orbit';
 const cur = { a:new THREE.Color(), b:new THREE.Color(), c:new THREE.Color(), part:new THREE.Color(), fog:new THREE.Color(), win:new THREE.Color() };
 const tgt = { a:new THREE.Color(), b:new THREE.Color(), c:new THREE.Color(), part:new THREE.Color(), fog:new THREE.Color(), win:new THREE.Color() };
@@ -53,7 +53,7 @@ function init(){
   ringGroup.rotation.z = 0.22;
   station.add(ringGroup);
 
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(3.25, 0.42, 16, 90), hull);
+  ring = new THREE.Mesh(new THREE.TorusGeometry(3.25, 0.42, 16, 90), hull);
   ringGroup.add(ring);
 
   // lit windows around the ring
