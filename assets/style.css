@@ -231,3 +231,13 @@ canvas.gc{width:100%;max-width:480px;border-radius:16px;background:#060a12;borde
   .sec{padding:90px 20px 40px}
   .chatlog{height:400px}
 }
+
+/* pairing: code + waiting */
+.waitbox{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--dim);padding:14px 4px}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.15);border-top-color:var(--a1);animation:spin .9s linear infinite;display:inline-block}
+.codebox{text-align:center;padding:8px 0 4px}
+.codelabel{font-size:12px;color:var(--dim);margin-bottom:6px}
+.codeval{font-size:34px;font-weight:800;letter-spacing:6px;color:var(--ink);
+  text-shadow:0 0 24px rgba(56,232,255,.45);margin:2px 0 14px}
+.steps-list{text-align:right;color:var(--dim);font-size:12.5px;margin:16px 0 0;padding-inline-start:18px;line-height:1.9}
+.steps-list li{margin-bottom:2px}

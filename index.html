@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=6">
+<link rel="stylesheet" href="assets/style.css?v=7">
 </head>
 <body>
 <canvas id="scene"></canvas>
@@ -79,20 +79,21 @@
       </div>
 
       <div class="lstep hide" data-step="2">
-        <div class="mini-head"><span>1) افتح البوت على تيليجرام</span></div>
-        <p class="hint">دوس «🟢 ربط رقم جديد»، وابعت له رقمك: <b id="numEcho" class="mono"></b></p>
-        <div class="row">
-          <a class="btn primary sm" id="tgLink" href="https://t.me/BodaDarkPanelBot" target="_blank" rel="noopener">افتح البوت</a>
-          <button class="btn ghost sm" id="copyNum">انسخ رقمي</button>
+        <div id="waitBox" class="waitbox">
+          <span class="spin"></span>
+          <span>بنجهّز كود الربط لرقم <b id="numEcho" class="mono"></b>…</span>
         </div>
-        <div class="mini-head"><span>2) هتوصلك رسالة فيها كود الربط</span></div>
-        <p class="hint">انسخ الكود وحطه هنا:</p>
-        <div class="row">
-          <input id="code" class="inp mono" placeholder="XXXX-XXXX" autocomplete="one-time-code">
-          <button id="confirmCode" class="btn primary sm">تأكيد الربط</button>
+        <div id="codeBox" class="codebox hide">
+          <div class="codelabel">كود الربط بتاعك</div>
+          <div id="codeVal" class="codeval mono">----</div>
+          <button id="copyCode" class="btn primary sm">انسخ الكود</button>
+          <ol id="codeSteps" class="steps-list"></ol>
         </div>
-        <div class="mini-head"><span>3) دخّل الكود في واتساب</span></div>
-        <p class="hint">واتساب ← الإعدادات ← الأجهزة المرتبطة ← ربط جهاز ← «الربط برقم الهاتف» ← اكتب الكود.</p>
+        <p class="hint" id="linkMsg"></p>
+        <div class="row">
+          <a class="btn ghost sm" id="tgLink" href="https://t.me/BodaDarkPanelBot" target="_blank" rel="noopener">اربط من تيليجرام</a>
+          <button class="btn ghost sm" id="retry">جرّب تاني</button>
+        </div>
       </div>
 
       <div class="lstep hide" data-step="3">
@@ -104,14 +105,14 @@
         </div>
       </div>
     </div>
-    <p class="fine">الربط بيتم من البوت الرسمي على تيليجرام، والمحطة بتسجّل حالة الربط على جهازك انت بس.</p>
+    <p class="fine">الكود بيقفل بعد دقيقة، والرقم بيتحفظ على جهازك انت بس.</p>
   </section>
 
   <section id="music" class="sec">
     <div class="sec-head">
       <span class="kicker">02 — الصوت</span>
       <h2>تحميل الأغاني</h2>
-      <p>نفس مصدر تطبيق 𝐵𝑜𝑑𝑎 AI: ابحث، اسمع، ونزّل الأغنية كاملة على جهازك.</p>
+      <p>ابحث باسم الأغنية أو المطرب، اسمعها جوه الصفحة، ونزّلها كاملة على جهازك.</p>
     </div>
     <div class="row search-row">
       <input id="mq" class="inp" placeholder="اسم الأغنية أو المطرب…">
@@ -126,7 +127,7 @@
       <button data-q="rap masry">راب مصري</button>
     </div>
     <div id="mres" class="mres"></div>
-    <p class="fine">التشغيل والتحميل من مكتبة عامة مفتوحة، وبيشتغل على المتصفح على طول.</p>
+    <p class="fine">التشغيل والتحميل بيشتغلوا على الموبايل والكمبيوتر على طول.</p>
   </section>
 
   <section id="reels" class="sec">
@@ -189,6 +190,7 @@
     <div class="foot-in">
       <div class="fbrand">𝐵𝑜𝑑𝑎 <span>STATION</span></div>
       <a class="btn primary" href="https://wa.me/201147736503?text=%D8%AC%D8%A7%D9%8A%D9%84%D9%83%20%D9%85%D9%86%20%D9%85%D8%AD%D8%B7%D8%A9%20%D8%A8%D9%88%D8%AF%D8%A7" target="_blank" rel="noopener">واتساب المطور · 201147736503</a>
+      <a id="apkBtn" class="btn ghost" href="boda-station.apk" download>تحميل التطبيق APK</a>
       <button id="installBtn" class="btn ghost hide">ثبّت المحطة على جهازك</button>
       <p class="fine">Developed by Boda · محطة بودا</p>
     </div>
@@ -216,9 +218,9 @@
 </div>
 
 <div id="toast" class="toast"></div>
-<script type="module" src="assets/station.js?v=9"></script>
+<script type="module" src="assets/station.js?v=10"></script>
 <script src="assets/commands.js?v=3"></script>
 <script src="assets/games.js?v=3"></script>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/app.js?v=6"></script>
 </body>
 </html>

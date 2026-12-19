@@ -70,6 +70,15 @@
 
   /* ---------- pairing ---------- */
   const LK = 'boda.station.link.v1';
+  const LINK_API = 'https://cosmos-bot-bwaq.onrender.com';
+  let pollTimer = null, pollToken = null;
+  const ERRS = {
+    already_linked:'الرقم ده متسجل على المحطة قبل كده.',
+    in_progress:'فيه محاولة ربط شغالة على الرقم ده، استنى شوية.',
+    rate_limited:'طلبات كتير ورا بعض، استنى دقيقة وجرّب تاني.',
+    too_many_pending:'فيه طلبات ربط كتير مفتوحة، استنى دقيقة.',
+    pairing_unavailable:'الربط مش متاح دلوقتي. جرّب تاني، أو اربط من تيليجرام.'
+  };
   function normPhone(v){
     let d = String(v||'').replace(/[^\d]/g,'');
     if (d.startsWith('00')) d = d.slice(2);
@@ -81,41 +90,90 @@
     $$('.lstep').forEach(s=>s.classList.toggle('hide', Number(s.dataset.step)!==n));
     $$('.steps-dots i').forEach((i,idx)=>i.classList.toggle('on', idx < n));
   }
+  function stopPoll(){ if (pollTimer) clearInterval(pollTimer); pollTimer = null; }
   function loadLink(){
     let st = null;
     try { st = JSON.parse(localStorage.getItem(LK)||'null'); } catch(e){}
-    if (st && st.phone){
-      $('#linkedNum').textContent = '+'+st.phone;
-      showStep(3);
-    } else showStep(1);
+    if (st && st.phone){ $('#linkedNum').textContent = '+'+st.phone; showStep(3); }
+    else showStep(1);
   }
-  $('#getCode').onclick = ()=>{
+  function linked(phone){
+    stopPoll();
+    try { localStorage.setItem(LK, JSON.stringify({phone:phone, at:Date.now()})); } catch(e){}
+    $('#linkedNum').textContent = '+'+phone;
+    showStep(3);
+    toast('تم الربط ✅');
+  }
+  function fail(err){
+    stopPoll();
+    const k = String((err && err.message) || err);
+    $('#waitBox').classList.add('hide');
+    $('#linkMsg').textContent = ERRS[k] || 'مش راضي يفتح الربط دلوقتي. جرّب تاني، أو اربط من تيليجرام.';
+    $('#tgLink').classList.remove('hide');
+  }
+  async function pollStatus(phone){
+    if (!pollToken) return;
+    try {
+      const r = await fetch(LINK_API + '/api/link/status?token=' + encodeURIComponent(pollToken));
+      const j = await r.json();
+      if (j.state === 'code'){
+        $('#waitBox').classList.add('hide');
+        $('#codeBox').classList.remove('hide');
+        $('#codeVal').textContent = j.code || '----';
+        const ol = $('#codeSteps');
+        if (ol){
+          ol.innerHTML = '';
+          const steps = (j.steps && j.steps.length) ? j.steps : [
+            'افتح واتساب ← الإعدادات ← الأجهزة المرتبطة',
+            'اختار «ربط جهاز» ثم «الربط برقم الهاتف»',
+            'اكتب الكود اللي فوق'
+          ];
+          steps.forEach(t=>{ const li=document.createElement('li'); li.textContent = t; ol.appendChild(li); });
+        }
+      } else if (j.state === 'linked'){
+        linked(phone);
+      } else if (j.state === 'failed'){
+        stopPoll();
+        if (j.message){ $('#waitBox').classList.add('hide'); $('#linkMsg').textContent = j.message; }
+        else fail(new Error(j.reason||'failed'));
+      }
+    } catch(e){ /* keep polling */ }
+  }
+  async function requestCode(){
     const p = normPhone($('#phone').value);
     if (p.length < 11){ toast('اكتب رقم صحيح بالكود الدولي'); return; }
     $('#numEcho').textContent = '+'+p;
-    try { localStorage.setItem('boda.station.phone', p); } catch(e){}
+    $('#codeBox').classList.add('hide');
+    $('#waitBox').classList.remove('hide');
+    $('#linkMsg').textContent = '';
     showStep(2);
     go('link');
-  };
-  $('#phone').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#getCode').click(); });
-  $('#copyNum').onclick = async ()=>{
-    const p = normPhone($('#phone').value) || (localStorage.getItem('boda.station.phone')||'');
-    if (!p) return toast('مفيش رقم');
-    toast(await copy(p) ? 'الرقم اتنسخ ✅' : 'انسخه يدوي: '+p);
-  };
-  $('#confirmCode').onclick = ()=>{
-    const code = ($('#code').value||'').trim();
-    if (code.replace(/\D/g,'').length < 4){ toast('اكتب الكود اللي وصلك من البوت'); return; }
-    const p = normPhone($('#phone').value) || (localStorage.getItem('boda.station.phone')||'');
-    if (!p) { showStep(1); return toast('اكتب رقمك الأول'); }
-    try { localStorage.setItem(LK, JSON.stringify({phone:p, at:Date.now()})); } catch(e){}
-    $('#linkedNum').textContent = '+'+p;
-    showStep(3);
-    toast('تم الربط ✅');
+    stopPoll();
+    try {
+      const r = await fetch(LINK_API + '/api/link', {
+        method:'POST',
+        headers:{'content-type':'application/json'},
+        body: JSON.stringify({phone:p})
+      });
+      const j = await r.json().catch(()=>({}));
+      if (!r.ok || j.ok === false) throw new Error(j.code || j.error || ('http'+r.status));
+      pollToken = j.token;
+      const iv = Math.max(1500, Number(j.poll_after_ms)||2000);
+      pollTimer = setInterval(()=>pollStatus(p), iv);
+      pollStatus(p);
+    } catch(e){ fail(e); }
+  }
+  $('#getCode').onclick = requestCode;
+  $('#phone').addEventListener('keydown', e=>{ if(e.key==='Enter') requestCode(); });
+  $('#retry').onclick = ()=>{ stopPoll(); showStep(1); };
+  $('#copyCode').onclick = async ()=>{
+    const c = ($('#codeVal').textContent||'').trim();
+    if (!c || c==='----') return toast('مفيش كود لسه');
+    toast(await copy(c) ? 'الكود اتنسخ ✅' : c);
   };
   $('#unlink').onclick = ()=>{
     try { localStorage.removeItem(LK); } catch(e){}
-    showStep(1); toast('اتفك من الجهاز');
+    stopPoll(); showStep(1); toast('اتفك من الجهاز');
   };
   loadLink();
 
@@ -125,6 +183,7 @@
   const mres = $('#mres');
   let audioEl = null, playingId = null;
 
+  const COVER = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b2233"/><stop offset="0.5" stop-color="#123a52"/><stop offset="1" stop-color="#2a1030"/></linearGradient></defs><rect width="96" height="96" rx="14" fill="url(#g)"/><circle cx="48" cy="48" r="26" fill="none" stroke="#38e8ff" stroke-opacity="0.75" stroke-width="2"/><circle cx="48" cy="48" r="12" fill="none" stroke="#7a5cff" stroke-opacity="0.8" stroke-width="2"/><circle cx="48" cy="48" r="4" fill="#ff2d55"/><circle cx="74" cy="48" r="2.4" fill="#38e8ff"/><circle cx="22" cy="48" r="2.4" fill="#7a5cff"/></svg>');
   function fmt(s){ const m=Math.floor(s/60), x=s%60; return m+':'+String(x).padStart(2,'0'); }
   function trackFrom(t){
     return {
@@ -145,7 +204,7 @@
     const row = document.createElement('div');
     row.className = 'track';
     row.innerHTML =
-      '<img loading="lazy" src="'+(t.art||'assets/icon-192.png')+'" alt="" onerror="this.onerror=null;this.src=\'assets/icon-192.png\'">'+
+      '<img loading="lazy" src="'+(t.art||COVER)+'" alt="">'+
       '<div class="tmeta"><b></b><span></span></div>'+
       '<div class="tbtns">'+
         '<button class="ibtn play" title="تشغيل">▶</button>'+
