@@ -27,10 +27,10 @@ function init(){
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.45;
 
   scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(THEMES.orbit.fog, 0.02);
+  scene.fog = new THREE.FogExp2(THEMES.orbit.fog, 0.011);
 
   camera = new THREE.PerspectiveCamera(50, window.innerWidth/window.innerHeight, 0.1, 300);
   camera.position.set(0, 2.9, 9.5);
@@ -38,7 +38,7 @@ function init(){
   clock = new THREE.Clock();
   applyTheme(THEMES.orbit, true);
 
-  scene.add(new THREE.AmbientLight(0xdfefff, 0.75));
+  scene.add(new THREE.AmbientLight(0xdfefff, 1.1));
   const key = new THREE.DirectionalLight(0xbfe9ff, 2.4); key.position.set(6, 8, 6); scene.add(key);
   const rim = new THREE.DirectionalLight(0xff2d55, 1.6); rim.position.set(-7, -2, -5); scene.add(rim);
   const fill = new THREE.DirectionalLight(0x7a5cff, 1.1); fill.position.set(0, -6, 3); scene.add(fill);
@@ -50,10 +50,10 @@ function init(){
   station.scale.setScalar(1.15);
   scene.add(station);
 
-  const metal = new THREE.MeshStandardMaterial({ color:0x33465e, metalness:0.85, roughness:0.32, emissive:new THREE.Color(0x0c1d2c), emissiveIntensity:1.2 });
-  const metalB = new THREE.MeshStandardMaterial({ color:0x46608a, metalness:1, roughness:0.2, emissive:new THREE.Color(0x1a3a5c), emissiveIntensity:1.1 });
+  const metal = new THREE.MeshStandardMaterial({ color:0x4a6484, metalness:0.7, roughness:0.35, emissive:new THREE.Color(0x17364e), emissiveIntensity:1.5 });
+  const metalB = new THREE.MeshStandardMaterial({ color:0x6b8cb8, metalness:0.85, roughness:0.22, emissive:new THREE.Color(0x2a5580), emissiveIntensity:1.6 });
 
-  const hub = new THREE.Mesh(new THREE.IcosahedronGeometry(1.55, 1), metal);
+  const hub = new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, 1), metal);
   station.add(hub);
 
   const coreMesh = new THREE.Mesh(
@@ -72,14 +72,14 @@ function init(){
 
   ring = new THREE.Mesh(
     new THREE.TorusGeometry(3.1, 0.14, 12, 110),
-    new THREE.MeshStandardMaterial({ color:0x5b7899, metalness:1, roughness:0.18, emissive:new THREE.Color(THEMES.orbit.a), emissiveIntensity:1.5 })
+    new THREE.MeshStandardMaterial({ color:0x8fb2d8, metalness:0.9, roughness:0.2, emissive:new THREE.Color(THEMES.orbit.a), emissiveIntensity:2.2 })
   );
   ring.rotation.x = Math.PI/2.25;
   station.add(ring);
 
   ring2 = new THREE.Mesh(
     new THREE.TorusGeometry(2.25, 0.055, 8, 90),
-    new THREE.MeshStandardMaterial({ color:0x6d8ab5, metalness:1, roughness:0.16, emissive:new THREE.Color(THEMES.orbit.b), emissiveIntensity:1.8 })
+    new THREE.MeshStandardMaterial({ color:0x9fb8e0, metalness:0.9, roughness:0.18, emissive:new THREE.Color(THEMES.orbit.b), emissiveIntensity:2.4 })
   );
   ring2.rotation.x = Math.PI/1.75; ring2.rotation.z = 0.45;
   station.add(ring2);
@@ -111,7 +111,7 @@ function init(){
 
   // solar panels
   [-1,1].forEach(dir=>{
-    const p = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.035, 1.0), new THREE.MeshStandardMaterial({ color:0x18395c, metalness:0.75, roughness:0.28, emissive:new THREE.Color(0x1d5680), emissiveIntensity:1.1 }));
+    const p = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.035, 1.0), new THREE.MeshStandardMaterial({ color:0x1f4c74, metalness:0.7, roughness:0.3, emissive:new THREE.Color(0x2a76a8), emissiveIntensity:1.5 }));
     p.position.set(dir*2.9, 0.62, 0);
     p.rotation.z = dir*0.14;
     station.add(p);
@@ -140,7 +140,7 @@ function init(){
   // distant planet / seafloor
   planet = new THREE.Mesh(
     new THREE.SphereGeometry(16, 32, 24),
-    new THREE.MeshStandardMaterial({ color:0x0a1420, metalness:0.2, roughness:0.95, emissive:new THREE.Color(0x08131f), emissiveIntensity:0.6 })
+    new THREE.MeshStandardMaterial({ color:0x0d1a29, metalness:0.2, roughness:0.95, emissive:new THREE.Color(0x0d2233), emissiveIntensity:0.9 })
   );
   planet.position.set(-6, -17, -6);
   scene.add(planet);
