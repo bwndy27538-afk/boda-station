@@ -195,6 +195,11 @@
       const list = (j && Array.isArray(j.data) ? j.data : []).map(trackFrom);
       if (!list.length){ mres.innerHTML = '<p class="hint">مفيش نتايج، جرّب اسم تاني.</p>'; return; }
       mres.innerHTML = '';
+      const lbl = document.createElement('p');
+      lbl.className = 'hint';
+      lbl.style.margin = '0 0 2px';
+      lbl.textContent = q ? ('نتايج: ' + q) : 'الأكثر تشغيلاً على المحطة';
+      mres.appendChild(lbl);
       list.forEach(t=>mres.appendChild(trackRow(t)));
     } catch(e){
       mres.innerHTML = '<p class="hint">المكتبة مش بترد دلوقتي. جرّب تاني بعد شوية.</p>';
