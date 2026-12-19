@@ -19,24 +19,26 @@ function init(){
   renderer.setSize(window.innerWidth, window.innerHeight, false);
 
   scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(THEMES.orbit.fog, 0.028);
+  scene.fog = new THREE.FogExp2(THEMES.orbit.fog, 0.016);
 
   camera = new THREE.PerspectiveCamera(52, window.innerWidth/window.innerHeight, 0.1, 200);
-  camera.position.set(0, 1.2, 8.4);
+  camera.position.set(0, 2.4, 11.5);
 
   clock = new THREE.Clock();
 
   // lights
-  scene.add(new THREE.AmbientLight(0xffffff, 0.45));
-  const key = new THREE.DirectionalLight(0x9fe8ff, 1.1); key.position.set(5, 6, 4); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xff2d55, 0.5); rim.position.set(-6, -3, -4); scene.add(rim);
-  core = new THREE.PointLight(THEMES.orbit.a, 3, 14, 2); scene.add(core);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+  const key = new THREE.DirectionalLight(0x9fe8ff, 2.2); key.position.set(5, 6, 4); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xff2d55, 1.3); rim.position.set(-6, -3, -4); scene.add(rim);
+  core = new THREE.PointLight(THEMES.orbit.a, 6, 18, 2); scene.add(core);
 
   station = new THREE.Group();
+  station.position.y = -1.9;
+  station.scale.setScalar(1.05);
   scene.add(station);
 
   // hub
-  const hubMat = new THREE.MeshStandardMaterial({ color:0x1a2434, metalness:0.9, roughness:0.28, emissive:new THREE.Color(0x0b1a26), emissiveIntensity:1 });
+  const hubMat = new THREE.MeshStandardMaterial({ color:0x2a3a52, metalness:0.85, roughness:0.3, emissive:new THREE.Color(0x0d2233), emissiveIntensity:1.6 });
   const hub = new THREE.Mesh(new THREE.IcosahedronGeometry(1.15, 1), hubMat);
   station.add(hub);
 
@@ -51,7 +53,7 @@ function init(){
   // main ring
   ring = new THREE.Mesh(
     new THREE.TorusGeometry(2.55, 0.11, 10, 90),
-    new THREE.MeshStandardMaterial({ color:0x2a3a52, metalness:0.95, roughness:0.25, emissive:new THREE.Color(THEMES.orbit.a), emissiveIntensity:0.55 })
+    new THREE.MeshStandardMaterial({ color:0x3d5473, metalness:0.95, roughness:0.22, emissive:new THREE.Color(THEMES.orbit.a), emissiveIntensity:1.1 })
   );
   ring.rotation.x = Math.PI/2.15;
   station.add(ring);
@@ -59,7 +61,7 @@ function init(){
   // inner ring
   const ring2 = new THREE.Mesh(
     new THREE.TorusGeometry(1.85, 0.045, 8, 70),
-    new THREE.MeshStandardMaterial({ color:0x44597a, metalness:1, roughness:0.2, emissive:new THREE.Color(THEMES.orbit.b), emissiveIntensity:0.7 })
+    new THREE.MeshStandardMaterial({ color:0x5a7398, metalness:1, roughness:0.18, emissive:new THREE.Color(THEMES.orbit.b), emissiveIntensity:1.4 })
   );
   ring2.rotation.x = Math.PI/1.7; ring2.rotation.z = 0.4;
   station.add(ring2);
@@ -76,7 +78,7 @@ function init(){
   }
 
   // solar panels
-  const panelMat = new THREE.MeshStandardMaterial({ color:0x0e2036, metalness:0.6, roughness:0.35, emissive:new THREE.Color(0x123a5c), emissiveIntensity:0.5 });
+  const panelMat = new THREE.MeshStandardMaterial({ color:0x14314f, metalness:0.7, roughness:0.3, emissive:new THREE.Color(0x1a4a72), emissiveIntensity:0.9 });
   [-1,1].forEach(dir=>{
     const p = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.03, 0.85), panelMat);
     p.position.set(dir*2.35, 0.5, 0);
@@ -183,7 +185,7 @@ function loop(){
   if (station){
     station.rotation.y += dt * 0.16;
     station.rotation.x = Math.sin(t*0.35)*0.06;
-    station.position.y = Math.sin(t*0.7)*0.12;
+    station.position.y = -1.9 + Math.sin(t*0.7)*0.12;
   }
   if (ring) ring.rotation.z += dt*0.25;
   if (station && station.userData.antTip){
@@ -207,10 +209,10 @@ function loop(){
 
   // camera parallax + scroll drift
   const targetX = pointer.x * 0.7;
-  const targetY = 1.2 - pointer.y * 0.45 - Math.min(scrollY/window.innerHeight, 4)*0.35;
+  const targetY = 2.4 - pointer.y * 0.5 - Math.min(scrollY/window.innerHeight, 4)*0.35;
   camera.position.x += (targetX - camera.position.x) * 0.045;
   camera.position.y += (targetY - camera.position.y) * 0.045;
-  camera.lookAt(0, 0, 0);
+  camera.lookAt(0, -0.6, 0);
 
   renderer.render(scene, camera);
 }
