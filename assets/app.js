@@ -71,7 +71,8 @@
   /* ---------- pairing ---------- */
   const LK = 'boda.station.link.v1';
   const LINK_API = 'https://cosmos-bot-bwaq.onrender.com';
-  let pollTimer = null, pollToken = null;
+  let pollTimer = null, pollToken = null, waitTimer = null, pollCount = 0;
+  const MAX_POLLS = 25;
   const ERRS = {
     already_linked:'الرقم ده متسجل على المحطة قبل كده.',
     in_progress:'فيه محاولة ربط شغالة على الرقم ده، استنى شوية.',
@@ -90,7 +91,15 @@
     $$('.lstep').forEach(s=>s.classList.toggle('hide', Number(s.dataset.step)!==n));
     $$('.steps-dots i').forEach((i,idx)=>i.classList.toggle('on', idx < n));
   }
-  function stopPoll(){ if (pollTimer) clearInterval(pollTimer); pollTimer = null; }
+  function stopPoll(){ if (pollTimer) clearInterval(pollTimer); pollTimer = null; if (waitTimer) clearInterval(waitTimer); waitTimer = null; }
+  function startCountdown(secs){
+    if (waitTimer) clearInterval(waitTimer);
+    let left = Math.max(1, Number(secs)||60);
+    const el = $('#waitLeft');
+    const paint = ()=>{ if (el) el.textContent = left > 0 ? '(' + left + 'ث)' : ''; };
+    paint();
+    waitTimer = setInterval(()=>{ left--; paint(); if (left <= 0) { clearInterval(waitTimer); waitTimer = null; } }, 1000);
+  }
   function loadLink(){
     let st = null;
     try { st = JSON.parse(localStorage.getItem(LK)||'null'); } catch(e){}
@@ -113,6 +122,13 @@
   }
   async function pollStatus(phone){
     if (!pollToken) return;
+    pollCount++;
+    if (pollCount > MAX_POLLS){
+      stopPoll();
+      $('#waitBox').classList.add('hide');
+      $('#linkMsg').textContent = 'خد وقت أطول من المتوقع. اطلب كود جديد وجرّب تاني.';
+      return;
+    }
     try {
       const r = await fetch(LINK_API + '/api/link/status?token=' + encodeURIComponent(pollToken));
       const j = await r.json();
@@ -158,6 +174,8 @@
       const j = await r.json().catch(()=>({}));
       if (!r.ok || j.ok === false) throw new Error(j.code || j.error || ('http'+r.status));
       pollToken = j.token;
+      pollCount = 0;
+      startCountdown(Number(j.expires_in)||60);
       const iv = Math.max(3000, Number(j.poll_after_ms)||2000);
       pollTimer = setInterval(()=>pollStatus(p), iv);
       pollStatus(p);
