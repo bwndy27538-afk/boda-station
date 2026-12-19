@@ -375,6 +375,44 @@
   $('#cq').addEventListener('input', e=>renderCmds(e.target.value));
   renderCmds('');
 
+  /* ---------- زخرفة ---------- */
+  const Z_STYLES = [
+    t => '꧁꧂ ' + t + ' ꧁꧂',
+    t => '✦ ' + t + ' ✦',
+    t => '٭•° ' + t + ' °•٭',
+    t => '❈ ' + t + ' ❈',
+    t => '「' + t + '」',
+    t => t.split('').join('ـ'),
+    t => t.split('').join(' '),
+    t => '۞ ' + t + ' ۞',
+    t => '✧･ﾟ ' + t + ' ﾟ･✧',
+    t => '▰ ' + t + ' ▰'
+  ];
+  function renderZ(){
+    const box = $('#zout');
+    if (!box) return;
+    const raw = ($('#zq').value || '').trim() || 'بودا';
+    box.innerHTML = '';
+    Z_STYLES.forEach(fn=>{
+      const row = document.createElement('div');
+      row.className = 'zrow';
+      const b = document.createElement('b');
+      b.textContent = fn(raw);
+      const hint = document.createElement('span');
+      hint.textContent = 'انسخ';
+      row.appendChild(b); row.appendChild(hint);
+      row.onclick = async ()=>{
+        const ok = await copy(b.textContent);
+        toast(ok ? 'اتنسخ ✅' : 'مش راضي ينسخ');
+      };
+      box.appendChild(row);
+    });
+  }
+  if ($('#zq')){
+    $('#zq').addEventListener('input', renderZ);
+    renderZ();
+  }
+
   /* ---------- games ---------- */
   const grid = $('#gameGrid');
   (window.GAMES||[]).forEach(g=>{

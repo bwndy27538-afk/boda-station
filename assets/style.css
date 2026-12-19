@@ -241,3 +241,12 @@ canvas.gc{width:100%;max-width:480px;border-radius:16px;background:#060a12;borde
   text-shadow:0 0 24px rgba(56,232,255,.45);margin:2px 0 14px}
 .steps-list{text-align:right;color:var(--dim);font-size:12.5px;margin:16px 0 0;padding-inline-start:18px;line-height:1.9}
 .steps-list li{margin-bottom:2px}
+
+/* زخرفة */
+.zcard{margin-top:14px}
+.zout{display:grid;gap:8px;margin-top:12px}
+.zrow{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);
+  border-radius:12px;padding:10px 12px;cursor:pointer;font-size:15px;line-height:1.6;word-break:break-word}
+.zrow:active{background:rgba(255,255,255,.1)}
+.zrow b{flex:1;font-weight:600}
+.zrow span{font-size:11px;color:var(--a1);flex:0 0 auto}
