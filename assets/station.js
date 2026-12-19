@@ -33,7 +33,7 @@ function init(){
   scene.fog = new THREE.FogExp2(THEMES.orbit.fog, 0.011);
 
   camera = new THREE.PerspectiveCamera(50, window.innerWidth/window.innerHeight, 0.1, 300);
-  camera.position.set(0, 2.9, 9.5);
+  camera.position.set(0, 1.9, 10.2);
 
   clock = new THREE.Clock();
   applyTheme(THEMES.orbit, true);
@@ -42,19 +42,23 @@ function init(){
   const key = new THREE.DirectionalLight(0xbfe9ff, 2.4); key.position.set(6, 8, 6); scene.add(key);
   const rim = new THREE.DirectionalLight(0xff2d55, 1.6); rim.position.set(-7, -2, -5); scene.add(rim);
   const fill = new THREE.DirectionalLight(0x7a5cff, 1.1); fill.position.set(0, -6, 3); scene.add(fill);
-  core = new THREE.PointLight(THEMES.orbit.a, 9, 22, 2); core.position.set(0, -4.0, 0); scene.add(core);
+  core = new THREE.PointLight(THEMES.orbit.a, 9, 22, 2); core.position.set(0, -3.4, 0); scene.add(core);
 
   /* station as a horizon object */
   station = new THREE.Group();
-  station.position.set(0, -4.3, 0);
+  station.position.set(0, -3.5, 0);
   station.scale.setScalar(1.15);
   scene.add(station);
 
   const metal = new THREE.MeshStandardMaterial({ color:0x4a6484, metalness:0.7, roughness:0.35, emissive:new THREE.Color(0x17364e), emissiveIntensity:1.5 });
   const metalB = new THREE.MeshStandardMaterial({ color:0x6b8cb8, metalness:0.85, roughness:0.22, emissive:new THREE.Color(0x2a5580), emissiveIntensity:1.6 });
 
-  const hub = new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, 1), metal);
+  const hub = new THREE.Mesh(new THREE.SphereGeometry(1.2, 32, 24), metal);
   station.add(hub);
+
+  const cage = new THREE.Mesh(new THREE.IcosahedronGeometry(1.62, 1), new THREE.MeshBasicMaterial({ color:0x7fd8ff, wireframe:true, transparent:true, opacity:0.28 }));
+  station.add(cage);
+  station.userData.cage = cage;
 
   const coreMesh = new THREE.Mesh(
     new THREE.SphereGeometry(0.62, 26, 26),
@@ -74,14 +78,14 @@ function init(){
     new THREE.TorusGeometry(3.1, 0.14, 12, 110),
     new THREE.MeshStandardMaterial({ color:0x8fb2d8, metalness:0.9, roughness:0.2, emissive:new THREE.Color(THEMES.orbit.a), emissiveIntensity:2.2 })
   );
-  ring.rotation.x = Math.PI/2.25;
+  ring.rotation.x = 0.38; ring.rotation.z = 0.15;
   station.add(ring);
 
   ring2 = new THREE.Mesh(
     new THREE.TorusGeometry(2.25, 0.055, 8, 90),
     new THREE.MeshStandardMaterial({ color:0x9fb8e0, metalness:0.9, roughness:0.18, emissive:new THREE.Color(THEMES.orbit.b), emissiveIntensity:2.4 })
   );
-  ring2.rotation.x = Math.PI/1.75; ring2.rotation.z = 0.45;
+  ring2.rotation.x = -0.55; ring2.rotation.z = 0.4;
   station.add(ring2);
 
   // ring nodes
@@ -227,12 +231,13 @@ function loop(){
     station.userData.halo.material.color.copy(cur.a);
     station.userData.nodes.color.copy(cur.b);
     station.userData.antTip.material.color.copy(cur.c);
+    if (station.userData.cage) station.userData.cage.material.color.copy(cur.a);
   }
 
   if (station){
     station.rotation.y += dt * 0.14;
     station.rotation.z = Math.sin(T*0.25)*0.03;
-    station.position.y = -4.3 + Math.sin(T*0.6)*0.14;
+    station.position.y = -3.5 + Math.sin(T*0.6)*0.12;
   }
   if (ring) ring.rotation.z += dt*0.2;
   if (ring2) ring2.rotation.z -= dt*0.35;
@@ -240,6 +245,7 @@ function loop(){
     const s = 0.85 + Math.sin(T*2.6)*0.35;
     station.userData.antTip.scale.setScalar(s);
     station.userData.halo.scale.setScalar(1 + Math.sin(T*1.6)*0.06);
+    if (station.userData.cage){ station.userData.cage.rotation.y -= dt*0.25; station.userData.cage.rotation.x += dt*0.1; }
   }
   if (particles){
     const p = particles.geometry.attributes.position;
@@ -258,10 +264,10 @@ function loop(){
   if (planet) planet.rotation.y += dt*0.01;
 
   const targetX = pointer.x * 0.55;
-  const targetY = 2.9 - pointer.y * 0.35 - Math.min(scrollY/window.innerHeight, 4)*0.3;
+  const targetY = 1.9 - pointer.y * 0.35 - Math.min(scrollY/window.innerHeight, 4)*0.3;
   camera.position.x += (targetX - camera.position.x) * 0.05;
   camera.position.y += (targetY - camera.position.y) * 0.05;
-  camera.lookAt(0, -2.9, 0);
+  camera.lookAt(0, -2.3, 0);
 
   renderer.render(scene, camera);
 }
