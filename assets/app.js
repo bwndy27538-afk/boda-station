@@ -276,11 +276,12 @@
   };
   loadLink();
 
-  /* ---------- music (Audius, same source as 𝐵𝑜𝑑𝑎 AI) ---------- */
+  /* ---------- music ---------- */
   const AUD = 'https://api.audius.co';
   const APP = 'BodaStation';
   const mres = $('#mres');
-  let audioEl = null, playingId = null;
+  const pl = $('#player');
+  let queue = [], curIdx = -1, audioEl = null, playingId = null;
 
   const COVER = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b2233"/><stop offset="0.5" stop-color="#123a52"/><stop offset="1" stop-color="#2a1030"/></linearGradient></defs><rect width="96" height="96" rx="14" fill="url(#g)"/><circle cx="48" cy="48" r="26" fill="none" stroke="#38e8ff" stroke-opacity="0.75" stroke-width="2"/><circle cx="48" cy="48" r="12" fill="none" stroke="#7a5cff" stroke-opacity="0.8" stroke-width="2"/><circle cx="48" cy="48" r="4" fill="#ff2d55"/><circle cx="74" cy="48" r="2.4" fill="#38e8ff"/><circle cx="22" cy="48" r="2.4" fill="#7a5cff"/></svg>');
   function fmt(s){ const m=Math.floor(s/60), x=s%60; return m+':'+String(x).padStart(2,'0'); }
@@ -299,9 +300,69 @@
     if (!r.ok) throw new Error('http '+r.status);
     return r.json();
   }
-  function trackRow(t){
+  function paintRows(){
+    $$('#mres .track').forEach(row=>{
+      const on = row.dataset.id === playingId;
+      row.classList.toggle('playing', on);
+      const b = row.querySelector('.play');
+      if (b) b.textContent = on ? '⏸' : '▶';
+    });
+  }
+  function playerPaint(){
+    if (!pl) return;
+    if (curIdx < 0 || !queue[curIdx]) { pl.classList.add('hide'); return; }
+    const t = queue[curIdx];
+    pl.classList.remove('hide');
+    $('#pArt').src = t.art || COVER;
+    $('#pTitle').textContent = t.title;
+    $('#pArtist').textContent = t.artist;
+    $('#pPlay').textContent = playingId ? '⏸' : '▶';
+    paintRows();
+  }
+  function playAt(i){
+    if (!queue[i]) return;
+    if (audioEl){ audioEl.pause(); audioEl = null; }
+    curIdx = i;
+    const t = queue[i];
+    playingId = t.id;
+    audioEl = new Audio(t.stream);
+    audioEl.crossOrigin = 'anonymous';
+    audioEl.play().catch(()=>{ toast('التشغيل مش راضي يبدأ، جرّب تاني'); playingId = null; playerPaint(); });
+    audioEl.ontimeupdate = ()=>{
+      const f = $('#pFill');
+      if (f && audioEl && audioEl.duration) f.style.width = Math.min(100, (audioEl.currentTime/audioEl.duration)*100) + '%';
+    };
+    audioEl.onended = ()=>{ if (curIdx + 1 < queue.length) playAt(curIdx+1); else { playingId=null; playerPaint(); } };
+    playerPaint();
+  }
+  function togglePlay(){
+    if (!audioEl){ if (curIdx >= 0) playAt(curIdx); return; }
+    if (audioEl.paused){ audioEl.play().catch(()=>{}); playingId = queue[curIdx].id; }
+    else { audioEl.pause(); playingId = null; }
+    playerPaint();
+  }
+  async function download(t, btn){
+    const old = btn ? btn.textContent : '';
+    if (btn){ btn.disabled = true; btn.textContent = '…'; }
+    try {
+      const r = await fetch(t.stream);
+      if (!r.ok) throw new Error('http');
+      const blob = await r.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (t.artist+' - '+t.title).replace(/[\\/:*?"<>|]/g,'_')+'.mp3';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href), 20000);
+      toast('الأغنية اتحفظت على جهازك ✅');
+    } catch(e){
+      try { window.open(t.stream, '_blank'); toast('التحميل اتفتح في تاب جديد'); }
+      catch(e2){ toast('التحميل مش راضي يشتغل هنا'); }
+    } finally { if (btn){ btn.disabled = false; btn.textContent = old; } }
+  }
+  function trackRow(t, i){
     const row = document.createElement('div');
     row.className = 'track';
+    row.dataset.id = t.id;
     row.innerHTML =
       '<img loading="lazy" src="'+(t.art||COVER)+'" alt="">'+
       '<div class="tmeta"><b></b><span></span></div>'+
@@ -311,36 +372,11 @@
       '</div>';
     row.querySelector('b').textContent = t.title;
     row.querySelector('span').textContent = t.artist + (t.dur ? ' · '+fmt(t.dur) : '');
-    const play = row.querySelector('.play');
-    const dl = row.querySelector('.dl');
-    play.onclick = ()=>{
-      if (playingId === t.id && audioEl){ audioEl.pause(); audioEl=null; playingId=null; play.textContent='▶'; return; }
-      if (audioEl){ audioEl.pause(); audioEl=null; }
-      $$('.track .play').forEach(b=>{ if(b!==play) b.textContent='▶'; });
-      audioEl = new Audio(t.stream);
-      audioEl.crossOrigin = 'anonymous';
-      playingId = t.id;
-      play.textContent = '⏸';
-      audioEl.play().catch(()=>{ toast('التشغيل مش راضي يبدأ، جرّب تاني'); play.textContent='▶'; });
-      audioEl.onended = ()=>{ play.textContent='▶'; playingId=null; };
+    row.querySelector('.play').onclick = ()=>{
+      if (playingId === t.id){ togglePlay(); return; }
+      playAt(i);
     };
-    dl.onclick = async ()=>{
-      dl.disabled = true; const old = dl.textContent; dl.textContent = '…';
-      try {
-        const r = await fetch(t.stream);
-        if (!r.ok) throw new Error('http');
-        const blob = await r.blob();
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = (t.artist+' - '+t.title).replace(/[\\/:*?"<>|]/g,'_')+'.mp3';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(()=>URL.revokeObjectURL(a.href), 20000);
-        toast('الأغنية اتحفظت على جهازك ✅');
-      } catch(e){
-        try { window.open(t.stream, '_blank'); toast('التحميل اتفتح في تاب جديد'); }
-        catch(e2){ toast('التحميل مش راضي يشتغل هنا'); }
-      } finally { dl.disabled=false; dl.textContent = old; }
-    };
+    row.querySelector('.dl').onclick = e => download(t, e.currentTarget);
     return row;
   }
   async function loadMusic(q){
@@ -358,7 +394,9 @@
       lbl.style.margin = '0 0 2px';
       lbl.textContent = q ? ('نتايج: ' + q) : 'الأكثر تشغيلاً على المحطة';
       mres.appendChild(lbl);
-      list.forEach(t=>mres.appendChild(trackRow(t)));
+      queue = list;
+      list.forEach((t, i)=>mres.appendChild(trackRow(t, i)));
+      paintRows();
     } catch(e){
       mres.innerHTML = '<p class="hint">المكتبة مش بترد دلوقتي. جرّب تاني بعد شوية.</p>';
     }
@@ -366,6 +404,19 @@
   $('#msearch').onclick = ()=>loadMusic($('#mq').value.trim());
   $('#mq').addEventListener('keydown', e=>{ if(e.key==='Enter') $('#msearch').click(); });
   $$('#mchips button').forEach(b=>b.onclick=()=>{ $('#mq').value = b.dataset.q; loadMusic(b.dataset.q); });
+  if (pl){
+    $('#pPlay').onclick = togglePlay;
+    $('#pPrev').onclick = ()=>{ if (curIdx > 0) playAt(curIdx-1); else playAt(0); };
+    $('#pNext').onclick = ()=>{ if (curIdx + 1 < queue.length) playAt(curIdx+1); };
+    $('#pDl').onclick = ()=>{ if (queue[curIdx]) download(queue[curIdx], null); };
+    $('#pClose').onclick = ()=>{ if (audioEl){ audioEl.pause(); audioEl = null; } playingId = null; curIdx = -1; playerPaint(); };
+    const bar = $('#pBar');
+    if (bar) bar.addEventListener('pointerdown', e=>{
+      if (!audioEl || !audioEl.duration) return;
+      const r = bar.getBoundingClientRect();
+      audioEl.currentTime = ((e.clientX - r.left)/r.width) * audioEl.duration;
+    });
+  }
   loadMusic('');
 
   /* ---------- reels ---------- */
@@ -385,7 +436,21 @@
     ['7Y7EO7Q15xg','أبو ليلى · مضحك'],
     ['gcKIAnmNMq0','علي ربيع · ضحك تاني']
   ];
-  let reelsBuilt = false, muted = true;
+  let reelsBuilt = false, muted = true, likeOnly = false;
+  const LIKEK = 'boda.station.reels.v1';
+  let liked = {};
+  try { liked = JSON.parse(localStorage.getItem(LIKEK)||'{}') || {}; } catch(e){ liked = {}; }
+  function applyLikeFilter(){
+    $$('#reelsFeed .reel').forEach(d=>{
+      d.classList.toggle('off', likeOnly && !liked[d.dataset.id]);
+    });
+    const b = $('#likeOnly');
+    if (b){
+      const n = Object.keys(liked).filter(k=>liked[k]).length;
+      b.textContent = '❤ المفضلة بس' + (n ? ' (' + n + ')' : '');
+      b.classList.toggle('on', likeOnly);
+    }
+  }
   function buildReels(){
     const feed = $('#reelsFeed');
     if (reelsBuilt) return;
@@ -395,6 +460,19 @@
       d.className = 'reel';
       d.dataset.id = id;
       d.innerHTML = '<div class="rload">بيحمّل…</div><div class="rinfo">'+cap+' · '+(i+1)+'/'+REELS.length+'</div>';
+      const hb = document.createElement('button');
+      hb.className = 'rlike' + (liked[id] ? ' on' : '');
+      hb.textContent = '❤';
+      hb.title = 'مفضلة';
+      hb.onclick = ev=>{
+        ev.stopPropagation();
+        liked[id] = !liked[id];
+        try { localStorage.setItem(LIKEK, JSON.stringify(liked)); } catch(e){}
+        hb.classList.toggle('on', liked[id]);
+        applyLikeFilter();
+        toast(liked[id] ? 'ضفته للمفضلة ❤' : 'شلته من المفضلة');
+      };
+      d.appendChild(hb);
       feed.appendChild(d);
     });
     const rio = new IntersectionObserver(es=>{
@@ -418,6 +496,7 @@
       });
     }, {threshold:[0.6]});
     $$('#reelsFeed .reel').forEach(r=>rio.observe(r));
+    applyLikeFilter();
   }
   function openReels(){
     buildReels();
@@ -430,6 +509,14 @@
     $$('#reelsFeed iframe').forEach(f=>f.remove());
   }
   $('#openReels').onclick = openReels;
+  if ($('#likeOnly')) $('#likeOnly').onclick = ()=>{ likeOnly = !likeOnly; applyLikeFilter(); if (likeOnly) openReels(); };
+  if ($('#shuffleReels')) $('#shuffleReels').onclick = ()=>{
+    const feed = $('#reelsFeed');
+    if (!reelsBuilt){ buildReels(); }
+    const kids = Array.from(feed.children);
+    for (let i=kids.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); feed.appendChild(kids[j]); kids.splice(j,1); }
+    toast('اتخلطت 🎲');
+  };
   $('#closeReels').onclick = closeReels;
   $('#muteReels').onclick = ()=>{
     muted = !muted;
@@ -513,13 +600,34 @@
   }
 
   /* ---------- games ---------- */
+  const BESTK = 'boda.station.best.v1';
+  const LOWER = {reaction:true};
+  let best = {};
+  try { best = JSON.parse(localStorage.getItem(BESTK)||'{}') || {}; } catch(e){ best = {}; }
+  function saveBest(id, v){
+    if (!id || !isFinite(v)) return;
+    const cur = best[id];
+    const better = (cur === undefined) || (LOWER[id] ? v < cur : v > cur);
+    if (!better) return;
+    best[id] = v;
+    try { localStorage.setItem(BESTK, JSON.stringify(best)); } catch(e){}
+    paintBest(id);
+  }
+  function paintBest(id){
+    const el = document.querySelector('.gcard[data-g="'+id+'"] .gbest');
+    if (!el) return;
+    const v = best[id];
+    el.textContent = (v === undefined) ? '' : 'أعلى: ' + v + (id === 'reaction' ? 'ms' : '');
+  }
   const grid = $('#gameGrid');
   (window.GAMES||[]).forEach(g=>{
     const b = document.createElement('button');
     b.className = 'gcard';
-    b.innerHTML = '<span class="gi">'+g.icon+'</span><b>'+g.name+'</b><small>'+g.desc+'</small>';
+    b.dataset.g = g.id;
+    b.innerHTML = '<span class="gi">'+g.icon+'</span><b>'+g.name+'</b><small>'+g.desc+'</small><em class="gbest"></em>';
     b.onclick = ()=>openGame(g);
     grid.appendChild(b);
+    paintBest(g.id);
   });
   let cleanupGame = null;
   function openGame(g){
@@ -529,6 +637,17 @@
     $('#gameOverlay').classList.add('show');
     document.body.style.overflow = 'hidden';
     try { cleanupGame = g.mount(stage) || null; } catch(e){ stage.innerHTML = '<p class="hint">اللعبة مش راضية تشتغل.</p>'; }
+    const gb = stage.querySelector('.gbar');
+    if (gb){
+      const read = ()=>{
+        const m = (gb.textContent||'').match(/(\d+)/);
+        if (m) saveBest(g.id, Number(m[1]));
+      };
+      const mo = new MutationObserver(read);
+      mo.observe(gb, {childList:true, subtree:true, characterData:true});
+      const prev = cleanupGame;
+      cleanupGame = ()=>{ try { mo.disconnect(); } catch(e){} if (typeof prev === 'function') prev(); };
+    }
   }
   function closeGame(){
     $('#gameOverlay').classList.remove('show');

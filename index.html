@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=12">
+<link rel="stylesheet" href="assets/style.css?v=13">
 </head>
 <body>
 <canvas id="scene"></canvas>
@@ -187,6 +187,10 @@
       <span class="rp-t">افتح الريلز</span>
       <span class="rp-s">١٤ فيديو كوميدي مصري</span>
     </button>
+    <div class="row" style="justify-content:center;margin-top:12px;gap:8px">
+      <button id="likeOnly" class="chip">❤ المفضلة بس</button>
+      <button id="shuffleReels" class="chip">🎲 اخلط</button>
+    </div>
   </section>
 
   <section id="commands" class="sec">
@@ -292,6 +296,19 @@
   <div id="gameStage" class="game-stage"></div>
 </div>
 
+<div id="player" class="player hide">
+  <img id="pArt" alt="">
+  <div class="pmeta"><b id="pTitle"></b><span id="pArtist"></span></div>
+  <div class="pctl">
+    <button id="pPrev" class="ibtn">⏮</button>
+    <button id="pPlay" class="ibtn">▶</button>
+    <button id="pNext" class="ibtn">⏭</button>
+    <button id="pDl" class="ibtn">⤓</button>
+    <button id="pClose" class="ibtn">✕</button>
+  </div>
+  <div class="pbar" id="pBar"><i id="pFill"></i></div>
+</div>
+
 <div id="toast" class="toast"></div>
 <script type="module" src="assets/station.js?v=13"></script>
 <script src="assets/commands.js?v=3"></script>
@@ -299,6 +316,6 @@
 <script src="assets/control.js?v=2"></script>
 <script src="assets/sonar.js?v=1"></script>
 <script src="assets/studio.js?v=2"></script>
-<script src="assets/app.js?v=11"></script>
+<script src="assets/app.js?v=12"></script>
 </body>
 </html>
