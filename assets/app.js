@@ -287,7 +287,7 @@
   function fmt(s){ const m=Math.floor(s/60), x=s%60; return m+':'+String(x).padStart(2,'0'); }
   function trackFrom(t){
     return {
-      id: t.id,
+      id: t.id || t.track_id,
       title: t.title || 'بدون اسم',
       artist: (t.user && (t.user.name || t.user.handle)) || 'غير معروف',
       art: (t.user && t.user.profile_picture && (t.user.profile_picture['150x150'] || t.user.profile_picture['480x480'])) || '',
@@ -295,10 +295,20 @@
       stream: AUD+'/v1/tracks/'+t.id+'/stream?app_name='+APP
     };
   }
-  async function getJSON(url){
-    const r = await fetch(url, {headers:{'accept':'application/json'}});
-    if (!r.ok) throw new Error('http '+r.status);
-    return r.json();
+  async function getJSON(url, tries){
+    tries = tries || 2;
+    let lastErr = null;
+    for (let k=0;k<tries;k++){
+      const ac = new AbortController();
+      const to = setTimeout(()=>ac.abort(), 8000);
+      try {
+        const r = await fetch(url, {headers:{'accept':'application/json'}, signal:ac.signal});
+        clearTimeout(to);
+        if (!r.ok) throw new Error('http '+r.status);
+        return await r.json();
+      } catch(e){ clearTimeout(to); lastErr = e; await new Promise(x=>setTimeout(x, 600)); }
+    }
+    throw lastErr || new Error('net');
   }
   function paintRows(){
     $$('#mres .track').forEach(row=>{
@@ -386,8 +396,9 @@
         ? AUD+'/v1/tracks/search?query='+encodeURIComponent(q)+'&app_name='+APP+'&limit=20'
         : AUD+'/v1/tracks/trending?app_name='+APP+'&limit=16';
       const j = await getJSON(url);
-      const list = (j && Array.isArray(j.data) ? j.data : []).map(trackFrom);
+      let list = (j && Array.isArray(j.data) ? j.data : []).map(trackFrom);
       if (!list.length){ mres.innerHTML = '<p class="hint">مفيش نتايج، جرّب اسم تاني.</p>'; return; }
+      list = list.filter(t=>t.id);
       mres.innerHTML = '';
       const lbl = document.createElement('p');
       lbl.className = 'hint';
@@ -398,7 +409,15 @@
       list.forEach((t, i)=>mres.appendChild(trackRow(t, i)));
       paintRows();
     } catch(e){
-      mres.innerHTML = '<p class="hint">المكتبة مش بترد دلوقتي. جرّب تاني بعد شوية.</p>';
+      mres.innerHTML = '<p class="hint">المكتبة مش بترد دلوقتي.</p>';
+      const again = document.createElement('button');
+      again.className = 'btn ghost sm';
+      again.textContent = 'جرّب تاني';
+      again.onclick = ()=>loadMusic(q);
+      const wrap = document.createElement('p');
+      wrap.style.margin = '0';
+      wrap.appendChild(again);
+      mres.appendChild(wrap);
     }
   }
   $('#msearch').onclick = ()=>loadMusic($('#mq').value.trim());
