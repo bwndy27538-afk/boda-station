@@ -81,8 +81,11 @@
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#9fc0d8';
-    ctx.font = '700 22px Cairo, sans-serif';
-    ctx.fillText('𝐵𝑜𝑑𝑎 STATION · بطاقة طاقم', W/2, 100);
+    ctx.font = '900 26px Orbitron, Cairo, sans-serif';
+    ctx.fillText('BODA STATION', W/2, 96);
+    ctx.fillStyle = a;
+    ctx.font = '700 24px Cairo, sans-serif';
+    ctx.fillText('بطاقة طاقم', W/2, 134);
 
     const size = fit(ctx, name, W - 120, 78, 'Cairo, sans-serif');
     ctx.fillStyle = '#ffffff';
