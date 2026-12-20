@@ -11,6 +11,8 @@ let world = 'orbit';
 const cur = { a:new THREE.Color(), b:new THREE.Color(), c:new THREE.Color(), part:new THREE.Color(), fog:new THREE.Color(), win:new THREE.Color() };
 const tgt = { a:new THREE.Color(), b:new THREE.Color(), c:new THREE.Color(), part:new THREE.Color(), fog:new THREE.Color(), win:new THREE.Color() };
 let pointer={x:0,y:0}, scrollY=0, running=true, T=0, windows=[];
+const ctl = {lights:true, shield:true, grav:true, sonar:false, alarm:false};
+const alarmCol = new THREE.Color(0x3d0710);
 
 function setT(t, instant){
   tgt.a.setHex(t.a); tgt.b.setHex(t.b); tgt.c.setHex(t.c);
@@ -163,6 +165,7 @@ function setWorld(name){
   world = name; setT(t, false);
 }
 window.__setWorld = setWorld;
+window.__stationControl = function(s){ if(!s) return; Object.keys(ctl).forEach(k=>{ if(k in s) ctl[k] = !!s[k]; }); };
 
 function loop(){
   if (!running) return;
@@ -174,26 +177,29 @@ function loop(){
   scene.fog.color.copy(cur.fog);
   document.body.style.backgroundColor = '#'+cur.fog.getHexString();
   particles.material.color.copy(cur.part);
+  particles.material.size = ctl.sonar ? 0.15 : 0.09;
+  if (ctl.alarm){ scene.fog.color.lerp(alarmCol, 0.35 + 0.18*Math.sin(T*3)); atmo.material.color.copy(new THREE.Color(0xff3b52)); }
   stars.material.color.copy(cur.win);
   atmo.material.color.copy(cur.a);
   halo.material.color.copy(cur.a);
   ring.material.emissive.copy(cur.b).multiplyScalar(0.4);
-  windows.forEach(w=>w.material.color.copy(cur.win));
+  windows.forEach(w=>w.material.color.copy(cur.win).multiplyScalar(ctl.lights ? 1 : 0.12));
   spire.children.forEach(c=>{ if (c.material && c.material.type === 'MeshBasicMaterial') c.material.color.copy(cur.a); });
 
-  station.rotation.y += dt*0.10;
-  ringGroup.rotation.z += dt*0.055;
+  const spin = ctl.grav ? 1 : 0.12;
+  station.rotation.y += dt*0.10*spin;
+  ringGroup.rotation.z += dt*0.055*spin;
   spire.rotation.y -= dt*0.18;
   station.position.y = -2.75 + Math.sin(T*0.55)*0.08;
   const blink = 0.6 + Math.abs(Math.sin(T*1.7))*0.8;
   halo.scale.setScalar(1 + Math.sin(T*1.3)*0.05);
-  halo.material.opacity = 0.07 + Math.abs(Math.sin(T*1.7))*0.05;
+  halo.material.opacity = (0.07 + Math.abs(Math.sin(T*1.7))*0.05) * (ctl.shield ? 1 : 0.2);
   if (spire.children[3]) spire.children[3].scale.setScalar(blink);
 
   const p = particles.geometry.attributes.position, sd = particles.geometry.attributes.seed;
   for (let i=0;i<p.count;i++){
     let y = p.getY(i);
-    if (world==='abyss'){ y += dt*(0.5+sd.getX(i)*1.1); if (y>18) y=-18; }
+    if (world==='abyss' || ctl.sonar){ y += dt*(0.5+sd.getX(i)*1.1); if (y>18) y=-18; }
     else if (world==='blood'){ y += dt*(0.1+sd.getX(i)*0.25); if (y>18) y=-18; }
     else { y += Math.sin(T*0.4+sd.getX(i)*6)*dt*0.18; }
     p.setY(i,y);

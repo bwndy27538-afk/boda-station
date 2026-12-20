@@ -257,3 +257,17 @@ canvas.gc{width:100%;max-width:480px;border-radius:16px;background:#060a12;borde
 .coderow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
 .codeexp{text-align:center;font-size:12px;color:var(--dim);margin:8px 0 0}
 .codeexp.out{color:#ff8a97}
+
+/* control room */
+.sysgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 16px}
+.tile{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.tile b{display:block;font-size:15px;font-weight:900;letter-spacing:.4px;color:var(--ink)}
+.tile span{font-size:10.5px;color:var(--dim);display:block;margin-top:3px}
+.sysrow{display:flex;flex-wrap:wrap;gap:8px}
+.sysbtn{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.04);border:1px solid var(--line);
+  border-radius:12px;padding:9px 12px;color:var(--dim);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.sysbtn .dot{width:8px;height:8px;border-radius:50%;background:#41536b;display:inline-block}
+.sysbtn.on{color:var(--ink);border-color:rgba(56,232,255,.45);background:rgba(56,232,255,.08)}
+.sysbtn.on .dot{background:var(--a1);box-shadow:0 0 8px var(--a1)}
+.mclock{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--dim);margin-bottom:12px}
+.mclock b{color:var(--a1);letter-spacing:1px}

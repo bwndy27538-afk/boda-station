@@ -12,6 +12,8 @@
     clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), 2000);
   }
 
+  window.__toast = toast;
+
   /* ---------- boot ---------- */
   window.addEventListener('load', ()=>{
     setTimeout(()=>$('#boot').classList.add('done'), 500);

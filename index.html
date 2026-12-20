@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=9">
+<link rel="stylesheet" href="assets/style.css?v=10">
 </head>
 <body>
 <canvas id="scene"></canvas>
@@ -113,9 +113,30 @@
     <p class="fine">الكود بيقفل بعد دقيقة، والرقم بيتحفظ على جهازك انت بس.</p>
   </section>
 
+  <section id="control" class="sec">
+    <div class="sec-head">
+      <span class="kicker">02 — غرفة التحكم</span>
+      <h2>غرفة التحكم</h2>
+      <p>ده قلب المحطة. الأرقام دي بتتحرك مع الوقت، وكل مفتاح بتقفله أو تشغّله بتشوفه بعينك على المحطة.</p>
+    </div>
+    <div class="card">
+      <div class="mclock"><span>ساعة المهمة</span><b id="telClock" class="mono" dir="ltr">T+ 00:00:00</b></div>
+      <div class="sysgrid">
+        <div class="tile"><b id="telDepth" class="mono" dir="ltr">4180</b><span>العمق (م)</span></div>
+        <div class="tile"><b id="telPress" class="mono" dir="ltr">419</b><span>الضغط (بار)</span></div>
+        <div class="tile"><b id="telTemp" class="mono" dir="ltr">18.0</b><span>حرارة الهيكل °</span></div>
+        <div class="tile"><b id="telOxy" class="mono" dir="ltr">97.4</b><span>الأكسجين %</span></div>
+        <div class="tile"><b id="telPower" class="mono" dir="ltr">35.0</b><span>الطاقة (م.و)</span></div>
+        <div class="tile"><b id="telSig" class="mono" dir="ltr">88</b><span>الإشارة %</span></div>
+      </div>
+      <div id="sysSwitches"></div>
+      <p class="fine">قفل الدرع بيرفع الحرارة شوية، والإنذار بيسخّن الهيكل وبيوصل الإشارة، والسونار بياخد من الطاقة.</p>
+    </div>
+  </section>
+
   <section id="music" class="sec">
     <div class="sec-head">
-      <span class="kicker">02 — الصوت</span>
+      <span class="kicker">03 — الصوت</span>
       <h2>تحميل الأغاني</h2>
       <p>ابحث باسم الأغنية أو المطرب، اسمعها جوه الصفحة، ونزّلها كاملة على جهازك.</p>
     </div>
@@ -137,7 +158,7 @@
 
   <section id="reels" class="sec">
     <div class="sec-head">
-      <span class="kicker">03 — الريلز</span>
+      <span class="kicker">04 — الريلز</span>
       <h2>ريلز المحطة</h2>
       <p>شاشة كاملة، سكرول زي تيك توك، كوميدي مصري على طول.</p>
     </div>
@@ -151,7 +172,7 @@
 
   <section id="commands" class="sec">
     <div class="sec-head">
-      <span class="kicker">04 — الأوامر</span>
+      <span class="kicker">05 — الأوامر</span>
       <h2>أوامر البوت</h2>
       <p>كل أوامر البوت في مكان واحد. دوس على أي أمر يتنسخ على طول، وابعته في الشات.</p>
     </div>
@@ -170,7 +191,7 @@
 
   <section id="games" class="sec">
     <div class="sec-head">
-      <span class="kicker">05 — الألعاب</span>
+      <span class="kicker">06 — الألعاب</span>
       <h2>العاب المحطة</h2>
       <p>العاب سريعة تشتغل على الموبايل والكمبيوتر من غير تحميل.</p>
     </div>
@@ -179,7 +200,7 @@
 
   <section id="chat" class="sec">
     <div class="sec-head">
-      <span class="kicker">06 — المحطة</span>
+      <span class="kicker">07 — المحطة</span>
       <h2>اتكلم مع المحطة</h2>
       <p>المحطة بترد عليك وبتساعدك في أي حاجة، وبتحوّل بين طرقها لوحدها لو حاجة وقعت.</p>
     </div>
@@ -230,9 +251,10 @@
 </div>
 
 <div id="toast" class="toast"></div>
-<script type="module" src="assets/station.js?v=12"></script>
+<script type="module" src="assets/station.js?v=13"></script>
 <script src="assets/commands.js?v=3"></script>
 <script src="assets/games.js?v=3"></script>
+<script src="assets/control.js?v=1"></script>
 <script src="assets/app.js?v=10"></script>
 </body>
 </html>
