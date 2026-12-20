@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=8">
+<link rel="stylesheet" href="assets/style.css?v=9">
 </head>
 <body>
 <canvas id="scene"></canvas>
@@ -76,6 +76,7 @@
           <button id="getCode" class="btn primary sm">اطلب كود الربط</button>
         </div>
         <p class="hint">اكتب الرقم كامل بعلامة الدولة، مثال: 201234567890</p>
+        <p class="hint err" id="phoneErr"></p>
       </div>
 
       <div class="lstep hide" data-step="2">
@@ -86,7 +87,11 @@
         <div id="codeBox" class="codebox hide">
           <div class="codelabel">كود الربط بتاعك</div>
           <div id="codeVal" class="codeval mono" dir="ltr">----</div>
-          <button id="copyCode" class="btn primary sm">انسخ الكود</button>
+          <div class="coderow">
+            <button id="copyCode" class="btn primary sm">انسخ الكود</button>
+            <button id="newCode" class="btn ghost sm hide">اطلب كود جديد</button>
+          </div>
+          <p class="codeexp hint" id="codeLeft"></p>
           <ol id="codeSteps" class="steps-list"></ol>
         </div>
         <p class="hint" id="linkMsg"></p>
@@ -228,6 +233,6 @@
 <script type="module" src="assets/station.js?v=12"></script>
 <script src="assets/commands.js?v=3"></script>
 <script src="assets/games.js?v=3"></script>
-<script src="assets/app.js?v=9"></script>
+<script src="assets/app.js?v=10"></script>
 </body>
 </html>

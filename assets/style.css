@@ -250,3 +250,10 @@ canvas.gc{width:100%;max-width:480px;border-radius:16px;background:#060a12;borde
 .zrow:active{background:rgba(255,255,255,.1)}
 .zrow b{flex:1;font-weight:600}
 .zrow span{font-size:11px;color:var(--a1);flex:0 0 auto}
+
+/* pairing polish */
+.err{color:#ff7d8c;font-size:12px;margin:6px 0 0;min-height:0}
+.err:empty{display:none}
+.coderow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.codeexp{text-align:center;font-size:12px;color:var(--dim);margin:8px 0 0}
+.codeexp.out{color:#ff8a97}

@@ -70,16 +70,36 @@
 
   /* ---------- pairing ---------- */
   const LK = 'boda.station.link.v1';
+  const LKS = 'boda.station.pend.v1';
   const LINK_API = 'https://cosmos-bot-bwaq.onrender.com';
-  let pollTimer = null, pollToken = null, waitTimer = null, pollCount = 0;
+  let pollTimer = null, pollToken = null, waitTimer = null, codeTimer = null, pollCount = 0, curPhone = '';
   const MAX_POLLS = 25;
-  const ERRS = {
-    already_linked:'الرقم ده متسجل على المحطة قبل كده.',
-    in_progress:'فيه محاولة ربط شغالة على الرقم ده، استنى شوية.',
-    rate_limited:'طلبات كتير ورا بعض، استنى دقيقة وجرّب تاني.',
-    too_many_pending:'فيه طلبات ربط كتير مفتوحة، استنى دقيقة.',
-    pairing_unavailable:'الربط مش متاح دلوقتي. جرّب تاني، أو اربط من تيليجرام.'
+  const MSG = {
+    already_linked: 'الرقم ده متسجل على المحطة قبل كده.',
+    in_progress: 'فيه محاولة ربط شغالة على الرقم ده، استنى شوية.',
+    too_many_pending: 'استنى شوية، في طلبات بتتنفذ.',
+    pairing_unavailable: 'الربط مش متاح دلوقتي. جرّب تاني، أو اربط من تيليجرام.',
+    ip: 'جرب تاني بعد نص ساعة.',
+    number: 'الرقم ده اتربط قريب، جرب بعد نص ساعة.',
+    global: 'الطلبات كتير دلوقتي، استنى دقيقة وجرب تاني.',
+    blocked: 'افتح المحطة من لينكها الرسمي. الربط بيشتغل من هناك بس.'
   };
+  const GENERIC = 'مش راضي يفتح الربط دلوقتي. جرّب تاني، أو اربط من تيليجرام.';
+  function errText(j){
+    const code = String((j && (j.error || j.code)) || '');
+    const scope = String((j && j.scope) || '');
+    if (scope){
+      if (scope === 'number') return MSG.number;
+      if (scope === 'ip') return MSG.ip;
+      if (scope === 'too_many_pending') return MSG.too_many_pending;
+      if (scope === 'global') return MSG.global;
+      if (scope === 'status') return '';
+      return MSG.global;
+    }
+    if (code === 'rate_limited') return MSG.global;
+    if (MSG[code]) return MSG[code];
+    return '';
+  }
   function normPhone(v){
     let d = String(v||'').replace(/[^\d]/g,'');
     if (d.startsWith('00')) d = d.slice(2);
@@ -92,6 +112,9 @@
     $$('.steps-dots i').forEach((i,idx)=>i.classList.toggle('on', idx < n));
   }
   function stopPoll(){ if (pollTimer) clearInterval(pollTimer); pollTimer = null; if (waitTimer) clearInterval(waitTimer); waitTimer = null; }
+  function stopAll(){ stopPoll(); if (codeTimer) clearInterval(codeTimer); codeTimer = null; }
+  function savePend(obj){ try { obj ? localStorage.setItem(LKS, JSON.stringify(obj)) : localStorage.removeItem(LKS); } catch(e){} }
+  function loadPend(){ try { return JSON.parse(localStorage.getItem(LKS)||'null'); } catch(e){ return null; } }
   function startCountdown(secs){
     if (waitTimer) clearInterval(waitTimer);
     let left = Math.max(1, Number(secs)||60);
@@ -100,25 +123,70 @@
     paint();
     waitTimer = setInterval(()=>{ left--; paint(); if (left <= 0) { clearInterval(waitTimer); waitTimer = null; } }, 1000);
   }
+  function startCodeCountdown(secs){
+    if (codeTimer) clearInterval(codeTimer);
+    let left = Math.max(1, Number(secs)||60);
+    const el = $('#codeLeft');
+    const paint = ()=>{
+      if (!el) return;
+      if (left > 0){ el.textContent = 'الكود شغال لسه ' + left + ' ثانية'; el.classList.remove('out'); }
+      else { el.textContent = 'الكود انتهى. اطلب كود جديد.'; el.classList.add('out'); const n=$('#newCode'); if(n) n.classList.remove('hide'); }
+    };
+    paint();
+    codeTimer = setInterval(()=>{ left--; paint(); if (left <= 0){ clearInterval(codeTimer); codeTimer = null; } }, 1000);
+  }
+  function renderCode(code, steps, expIn){
+    $('#waitBox').classList.add('hide');
+    $('#codeBox').classList.remove('hide');
+    $('#codeVal').textContent = code || '----';
+    const ol = $('#codeSteps');
+    if (ol){
+      ol.innerHTML = '';
+      const list = (steps && steps.length) ? steps : [
+        'افتح واتساب ← الإعدادات ← الأجهزة المرتبطة',
+        'اختار «ربط جهاز» ثم «الربط برقم الهاتف»',
+        'اكتب الكود اللي فوق'
+      ];
+      list.forEach(t=>{ const li=document.createElement('li'); li.textContent = t; ol.appendChild(li); });
+    }
+    if (expIn) startCodeCountdown(expIn);
+  }
   function loadLink(){
     let st = null;
     try { st = JSON.parse(localStorage.getItem(LK)||'null'); } catch(e){}
-    if (st && st.phone){ $('#linkedNum').textContent = '+'+st.phone; showStep(3); }
-    else showStep(1);
+    if (st && st.phone){ $('#linkedNum').textContent = '+'+st.phone; showStep(3); return; }
+    const p = loadPend();
+    if (p && p.token && p.exp && Date.now() < p.exp + 60000){
+      curPhone = p.phone || '';
+      pollToken = p.token;
+      pollCount = 0;
+      showStep(2);
+      $('#numEcho').textContent = '+' + curPhone;
+      if (p.code){ renderCode(p.code, p.steps, Math.max(1, Math.round((p.exp - Date.now())/1000))); }
+      else { $('#waitBox').classList.remove('hide'); startCountdown(Math.max(1, Math.round((p.exp - Date.now())/1000))); }
+      pollTimer = setInterval(()=>pollStatus(curPhone), 3000);
+      return;
+    }
+    savePend(null);
+    showStep(1);
   }
   function linked(phone){
-    stopPoll();
+    stopAll();
     try { localStorage.setItem(LK, JSON.stringify({phone:phone, at:Date.now()})); } catch(e){}
+    savePend(null);
     $('#linkedNum').textContent = '+'+phone;
+    $('#linkMsg').textContent = '';
     showStep(3);
     toast('تم الربط ✅');
   }
-  function fail(err){
-    stopPoll();
-    const k = String((err && err.message) || err);
+  function fail(txt){
+    stopAll();
+    savePend(null);
     $('#waitBox').classList.add('hide');
-    $('#linkMsg').textContent = ERRS[k] || 'مش راضي يفتح الربط دلوقتي. جرّب تاني، أو اربط من تيليجرام.';
+    $('#codeBox').classList.add('hide');
+    $('#linkMsg').textContent = txt || GENERIC;
     $('#tgLink').classList.remove('hide');
+    $('#retry').classList.remove('hide');
   }
   async function pollStatus(phone){
     if (!pollToken) return;
@@ -126,45 +194,48 @@
     if (pollCount > MAX_POLLS){
       stopPoll();
       $('#waitBox').classList.add('hide');
-      $('#linkMsg').textContent = 'خد وقت أطول من المتوقع. اطلب كود جديد وجرّب تاني.';
+      if ($('#codeBox').classList.contains('hide'))
+        $('#linkMsg').textContent = 'خد وقت أطول من المتوقع. اطلب كود جديد وجرّب تاني.';
       return;
     }
     try {
       const r = await fetch(LINK_API + '/api/link/status?token=' + encodeURIComponent(pollToken));
-      const j = await r.json();
+      const j = await r.json().catch(()=>({}));
+      if (!r.ok){
+        if (r.status === 429){ const t = errText(j); if (!t) return; stopPoll(); $('#linkMsg').textContent = t; return; }
+        if (r.status === 403){ stopPoll(); $('#linkMsg').textContent = MSG.blocked; return; }
+        return;
+      }
       if (j.state === 'code'){
-        $('#waitBox').classList.add('hide');
-        $('#codeBox').classList.remove('hide');
-        $('#codeVal').textContent = j.code || '----';
-        const ol = $('#codeSteps');
-        if (ol){
-          ol.innerHTML = '';
-          const steps = (j.steps && j.steps.length) ? j.steps : [
-            'افتح واتساب ← الإعدادات ← الأجهزة المرتبطة',
-            'اختار «ربط جهاز» ثم «الربط برقم الهاتف»',
-            'اكتب الكود اللي فوق'
-          ];
-          steps.forEach(t=>{ const li=document.createElement('li'); li.textContent = t; ol.appendChild(li); });
-        }
+        const exp = Number(j.expires_in) || Math.max(1, Math.round((((loadPend()||{}).exp||0) - Date.now())/1000));
+        renderCode(j.code, j.steps, exp);
+        const p = loadPend() || {};
+        savePend({token:pollToken, phone:phone, code:j.code, steps:j.steps||[], exp:Date.now() + exp*1000});
       } else if (j.state === 'linked'){
         linked(phone);
       } else if (j.state === 'failed'){
         stopPoll();
         if (j.message){ $('#waitBox').classList.add('hide'); $('#linkMsg').textContent = j.message; }
-        else fail(new Error(j.reason||'failed'));
+        else fail(errText(j) || GENERIC);
       }
     } catch(e){ /* keep polling */ }
   }
   async function requestCode(){
     const p = normPhone($('#phone').value);
-    if (p.length < 11){ toast('اكتب رقم صحيح بالكود الدولي'); return; }
-    $('#numEcho').textContent = '+'+p;
+    $('#phoneErr').textContent = '';
+    if (p.length < 11 || p.length > 15){
+      $('#phoneErr').textContent = 'اكتب الرقم كامل بعلامة الدولة، مثال: 201234567890';
+      return;
+    }
+    curPhone = p;
+    $('#numEcho').textContent = '+' + p;
     $('#codeBox').classList.add('hide');
     $('#waitBox').classList.remove('hide');
     $('#linkMsg').textContent = '';
+    $('#newCode').classList.add('hide');
     showStep(2);
     go('link');
-    stopPoll();
+    stopAll();
     try {
       const r = await fetch(LINK_API + '/api/link', {
         method:'POST',
@@ -172,18 +243,26 @@
         body: JSON.stringify({phone:p})
       });
       const j = await r.json().catch(()=>({}));
-      if (!r.ok || j.ok === false) throw new Error(j.code || j.error || ('http'+r.status));
+      if (!r.ok || j.ok === false){
+        if (r.status === 403) return fail(MSG.blocked);
+        const t = errText(j);
+        if (r.status === 429 && t) return fail(t);
+        return fail(t || GENERIC);
+      }
       pollToken = j.token;
       pollCount = 0;
-      startCountdown(Number(j.expires_in)||60);
-      const iv = Math.max(3000, Number(j.poll_after_ms)||2000);
+      const expIn = Number(j.expires_in) || 60;
+      startCountdown(expIn);
+      savePend({token:j.token, phone:p, exp:Date.now() + expIn*1000});
+      const iv = Math.max(3000, Number(j.poll_after_ms)||3000);
       pollTimer = setInterval(()=>pollStatus(p), iv);
       pollStatus(p);
-    } catch(e){ fail(e); }
+    } catch(e){ fail(GENERIC); }
   }
   $('#getCode').onclick = requestCode;
   $('#phone').addEventListener('keydown', e=>{ if(e.key==='Enter') requestCode(); });
-  $('#retry').onclick = ()=>{ stopPoll(); showStep(1); };
+  $('#retry').onclick = ()=>{ stopAll(); $('#linkMsg').textContent=''; $('#phoneErr').textContent=''; showStep(1); };
+  $('#newCode').onclick = ()=>{ if (curPhone){ $('#phone').value = curPhone; requestCode(); } else { showStep(1); } };
   $('#copyCode').onclick = async ()=>{
     const c = ($('#codeVal').textContent||'').trim();
     if (!c || c==='----') return toast('مفيش كود لسه');
@@ -191,7 +270,7 @@
   };
   $('#unlink').onclick = ()=>{
     try { localStorage.removeItem(LK); } catch(e){}
-    stopPoll(); showStep(1); toast('اتفك من الجهاز');
+    stopAll(); savePend(null); showStep(1); toast('اتفك من الجهاز');
   };
   loadLink();
 
