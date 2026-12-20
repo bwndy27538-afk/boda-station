@@ -21,7 +21,7 @@
   setTimeout(()=>{ const b=$('#boot'); if(b) b.classList.add('done'); }, 2600);
 
   /* ---------- worlds ---------- */
-  const SECTION_WORLD = {home:'orbit', link:'orbit', control:'orbit', sonar:'abyss', music:'abyss', reels:'blood', commands:'orbit', studio:'orbit', games:'blood', chat:'abyss'};
+  const SECTION_WORLD = {home:'orbit', link:'orbit', control:'orbit', sonar:'abyss', music:'abyss', reels:'blood', commands:'orbit', studio:'orbit', games:'blood', daily:'abyss', chat:'abyss'};
   function setWorld(w, manual){
     body.dataset.world = w;
     $$('.wbtn').forEach(b=>b.classList.toggle('active', b.dataset.world===w));
@@ -581,24 +581,47 @@
   renderCmds('');
 
   /* ---------- زخرفة ---------- */
-  const Z_STYLES = [
-    t => '꧁꧂ ' + t + ' ꧁꧂',
-    t => '✦ ' + t + ' ✦',
-    t => '٭•° ' + t + ' °•٭',
-    t => '❈ ' + t + ' ❈',
-    t => '「' + t + '」',
-    t => t.split('').join('ـ'),
-    t => t.split('').join(' '),
-    t => '۞ ' + t + ' ۞',
-    t => '✧･ﾟ ' + t + ' ﾟ･✧',
-    t => '▰ ' + t + ' ▰'
+  const Z_GROUPS = [
+    {k:'إطارات', s:[
+      t=>'꧁༺ '+t+' ༻꧂',
+      t=>'꧁꧂ '+t+' ꧁꧂',
+      t=>'「'+t+'」',
+      t=>'『'+t+'』',
+      t=>'❈ '+t+' ❈',
+      t=>'✦ '+t+' ✦',
+      t=>'٭•° '+t+' °•٭',
+      t=>'۞ '+t+' ۞',
+      t=>'✧･ﾟ '+t+' ﾟ･✧',
+      t=>'▰▱ '+t+' ▱▰'
+    ]},
+    {k:'حروف', s:[
+      t=>t.split('').join('ـ'),
+      t=>t.split('').join(' '),
+      t=>'『'+t.split('').join('・')+'』',
+      t=>t.split('').join('ٰ')
+    ]},
+    {k:'رموز', s:[
+      t=>'★彡 '+t+' 彡★',
+      t=>'☬ '+t+' ☬',
+      t=>'⚔ '+t+' ⚔',
+      t=>'♛ '+t+' ♛',
+      t=>'⚡'+t+'⚡',
+      t=>'𓆩 '+t+' 𓆪',
+      t=>'𓂀 '+t+' 𓂀',
+      t=>'⫷ '+t+' ⫸',
+      t=>'░▒▓ '+t+' ▓▒░',
+      t=>'❥ '+t+' ❥'
+    ]}
   ];
+  let zGroup = 0;
+  function zName(){ return ($('#zq').value || '').trim() || 'بودا'; }
   function renderZ(){
     const box = $('#zout');
     if (!box) return;
-    const raw = ($('#zq').value || '').trim() || 'بودا';
+    const raw = zName();
+    const g = Z_GROUPS[zGroup];
     box.innerHTML = '';
-    Z_STYLES.forEach(fn=>{
+    g.s.forEach(fn=>{
       const row = document.createElement('div');
       row.className = 'zrow';
       const b = document.createElement('b');
@@ -612,8 +635,30 @@
       };
       box.appendChild(row);
     });
+    const cats = $('#zcats');
+    if (cats){
+      [...cats.children].forEach((c, i)=>c.classList.toggle('on', i === zGroup));
+    }
+    const cnt = $('#zcount');
+    if (cnt) cnt.textContent = g.s.length + ' شكل';
   }
   if ($('#zq')){
+    const cats = $('#zcats');
+    if (cats){
+      Z_GROUPS.forEach((g, i)=>{
+        const b = document.createElement('button');
+        b.className = 'chip' + (i === 0 ? ' on' : '');
+        b.textContent = g.k;
+        b.onclick = ()=>{ zGroup = i; renderZ(); };
+        cats.appendChild(b);
+      });
+    }
+    const all = $('#zcopyall');
+    if (all) all.onclick = async ()=>{
+      const txt = Z_GROUPS[zGroup].s.map(fn=>fn(zName())).join('\n');
+      const ok = await copy(txt);
+      toast(ok ? 'كل الأشكال اتنسخت ✅' : 'مش راضي ينسخ');
+    };
     $('#zq').addEventListener('input', renderZ);
     renderZ();
   }

@@ -318,3 +318,8 @@ canvas.gc{width:100%;max-width:480px;border-radius:16px;background:#060a12;borde
 .gbest{position:absolute;top:8px;left:8px;font-size:9.5px;font-style:normal;color:var(--a1);font-weight:800;
   background:rgba(56,232,255,.12);border:1px solid rgba(56,232,255,.3);border-radius:999px;padding:2px 7px}
 .gbest:empty{display:none}
+
+/* زخرفة bar + daily */
+.zbar{display:flex;align-items:center;justify-content:space-between;margin:6px 0 8px}
+.zbar .hint{margin:0}
+.dq{font-size:17px;font-weight:800;line-height:1.8;margin:6px 0 14px}

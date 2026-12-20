@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=14">
+<link rel="stylesheet" href="assets/style.css?v=15">
 </head>
 <body>
 <canvas id="scene"></canvas>
@@ -208,6 +208,8 @@
       <div class="mini-head"><span>زخرفة الأسماء</span></div>
       <p class="hint">اكتب اسمك أو أي كلمة، واختار الشكل، ودوس عليه يتنسخ.</p>
       <input id="zq" class="inp" placeholder="اكتب الاسم هنا…">
+      <div class="chiprow" id="zcats"></div>
+      <div class="zbar"><span class="hint" id="zcount">10 شكل</span><button class="btn ghost sm" id="zcopyall">انسخ الكل</button></div>
       <div id="zout" class="zout"></div>
     </div>
   </section>
@@ -244,9 +246,18 @@
     <div id="gameGrid" class="game-grid"></div>
   </section>
 
+  <section id="daily" class="sec">
+    <div class="sec-head">
+      <span class="kicker">09 — لغز اليوم</span>
+      <h2>لغز اليوم</h2>
+      <p>لغز واحد كل يوم. حله وخلّي سلسلتك تكبر، وكل يوم بيوصلك لغز جديد.</p>
+    </div>
+    <div class="card" id="dailyBox"></div>
+  </section>
+
   <section id="chat" class="sec">
     <div class="sec-head">
-      <span class="kicker">09 — المحطة</span>
+      <span class="kicker">10 — المحطة</span>
       <h2>اتكلم مع المحطة</h2>
       <p>المحطة بترد عليك وبتساعدك في أي حاجة، وبتحوّل بين طرقها لوحدها لو حاجة وقعت.</p>
     </div>
@@ -316,6 +327,7 @@
 <script src="assets/control.js?v=2"></script>
 <script src="assets/sonar.js?v=1"></script>
 <script src="assets/studio.js?v=2"></script>
-<script src="assets/app.js?v=13"></script>
+<script src="assets/daily.js?v=1"></script>
+<script src="assets/app.js?v=14"></script>
 </body>
 </html>
