@@ -614,14 +614,19 @@
     ]}
   ];
   let zGroup = 0;
+  const Z_CATS = ['إطارات', 'حروف', 'رموز', 'الكل'];
+  function zList(){
+    if (zGroup === 3) return Z_GROUPS.reduce((a,g)=>a.concat(g.s), []);
+    return Z_GROUPS[zGroup].s;
+  }
   function zName(){ return ($('#zq').value || '').trim() || 'بودا'; }
   function renderZ(){
     const box = $('#zout');
     if (!box) return;
     const raw = zName();
-    const g = Z_GROUPS[zGroup];
+    const list = zList();
     box.innerHTML = '';
-    g.s.forEach(fn=>{
+    list.forEach(fn=>{
       const row = document.createElement('div');
       row.className = 'zrow';
       const b = document.createElement('b');
@@ -640,22 +645,22 @@
       [...cats.children].forEach((c, i)=>c.classList.toggle('on', i === zGroup));
     }
     const cnt = $('#zcount');
-    if (cnt) cnt.textContent = g.s.length + ' شكل';
+    if (cnt) cnt.textContent = list.length + ' شكل';
   }
   if ($('#zq')){
     const cats = $('#zcats');
     if (cats){
-      Z_GROUPS.forEach((g, i)=>{
+      Z_CATS.forEach((name, i)=>{
         const b = document.createElement('button');
         b.className = 'chip' + (i === 0 ? ' on' : '');
-        b.textContent = g.k;
+        b.textContent = name;
         b.onclick = ()=>{ zGroup = i; renderZ(); };
         cats.appendChild(b);
       });
     }
     const all = $('#zcopyall');
     if (all) all.onclick = async ()=>{
-      const txt = Z_GROUPS[zGroup].s.map(fn=>fn(zName())).join('\n');
+      const txt = zList().map(fn=>fn(zName())).join('\n');
       const ok = await copy(txt);
       toast(ok ? 'كل الأشكال اتنسخت ✅' : 'مش راضي ينسخ');
     };
