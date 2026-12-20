@@ -21,7 +21,7 @@
   setTimeout(()=>{ const b=$('#boot'); if(b) b.classList.add('done'); }, 2600);
 
   /* ---------- worlds ---------- */
-  const SECTION_WORLD = {home:'orbit', link:'orbit', music:'abyss', reels:'blood', commands:'orbit', games:'blood', chat:'abyss'};
+  const SECTION_WORLD = {home:'orbit', link:'orbit', control:'orbit', sonar:'abyss', music:'abyss', reels:'blood', commands:'orbit', games:'blood', chat:'abyss'};
   function setWorld(w, manual){
     body.dataset.world = w;
     $$('.wbtn').forEach(b=>b.classList.toggle('active', b.dataset.world===w));

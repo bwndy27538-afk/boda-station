@@ -271,3 +271,17 @@ canvas.gc{width:100%;max-width:480px;border-radius:16px;background:#060a12;borde
 .sysbtn.on .dot{background:var(--a1);box-shadow:0 0 8px var(--a1)}
 .mclock{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--dim);margin-bottom:12px}
 .mclock b{color:var(--a1);letter-spacing:1px}
+
+/* sonar */
+.sonar-card{padding:14px}
+.sonar-top{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:6px}
+.sonar-top b{color:var(--a1);margin-right:4px}
+.sonar-wrap{display:flex;justify-content:center;padding:2px 0 10px}
+.sonar-wrap canvas{display:block;border-radius:50%;touch-action:manipulation;cursor:crosshair;max-width:100%}
+.sonar-log{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sitem{position:relative;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;min-width:0}
+.sitem b{display:block;font-size:17px;line-height:1.1;opacity:.45}
+.sitem span{display:block;font-size:9.5px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sitem.got{border-color:rgba(56,232,255,.35);background:rgba(56,232,255,.07)}
+.sitem.got b{opacity:1}
+.sitem i{position:absolute;top:2px;left:4px;font-size:9px;font-style:normal;color:var(--a1)}

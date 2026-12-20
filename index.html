@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=10">
+<link rel="stylesheet" href="assets/style.css?v=11">
 </head>
 <body>
 <canvas id="scene"></canvas>
@@ -134,9 +134,28 @@
     </div>
   </section>
 
+  <section id="sonar" class="sec">
+    <div class="sec-head">
+      <span class="kicker">03 — السونار</span>
+      <h2>سونار الأعماق</h2>
+      <p>المسح بيلف حوالين المحطة والنقط بتنوّر لحظة. دوس على النقطة قبل ما تختفي، وكل كائن بتلاقيه بيتسجل في السجل.</p>
+    </div>
+    <div class="card sonar-card">
+      <div class="sonar-top">
+        <span>سجل الكائنات <b id="sonarScore" class="mono" dir="ltr">0 / 12</b></span>
+        <div class="row" style="gap:6px;flex-wrap:nowrap">
+          <button id="sonarMute" class="ibtn" title="الصوت">🔊</button>
+          <button id="sonarReset" class="ibtn" title="تصفير السجل">↺</button>
+        </div>
+      </div>
+      <div class="sonar-wrap"><canvas id="sonarCv"></canvas></div>
+      <div id="sonarLog" class="sonar-log"></div>
+    </div>
+  </section>
+
   <section id="music" class="sec">
     <div class="sec-head">
-      <span class="kicker">03 — الصوت</span>
+      <span class="kicker">04 — الصوت</span>
       <h2>تحميل الأغاني</h2>
       <p>ابحث باسم الأغنية أو المطرب، اسمعها جوه الصفحة، ونزّلها كاملة على جهازك.</p>
     </div>
@@ -158,7 +177,7 @@
 
   <section id="reels" class="sec">
     <div class="sec-head">
-      <span class="kicker">04 — الريلز</span>
+      <span class="kicker">05 — الريلز</span>
       <h2>ريلز المحطة</h2>
       <p>شاشة كاملة، سكرول زي تيك توك، كوميدي مصري على طول.</p>
     </div>
@@ -172,7 +191,7 @@
 
   <section id="commands" class="sec">
     <div class="sec-head">
-      <span class="kicker">05 — الأوامر</span>
+      <span class="kicker">06 — الأوامر</span>
       <h2>أوامر البوت</h2>
       <p>كل أوامر البوت في مكان واحد. دوس على أي أمر يتنسخ على طول، وابعته في الشات.</p>
     </div>
@@ -191,7 +210,7 @@
 
   <section id="games" class="sec">
     <div class="sec-head">
-      <span class="kicker">06 — الألعاب</span>
+      <span class="kicker">07 — الألعاب</span>
       <h2>العاب المحطة</h2>
       <p>العاب سريعة تشتغل على الموبايل والكمبيوتر من غير تحميل.</p>
     </div>
@@ -200,7 +219,7 @@
 
   <section id="chat" class="sec">
     <div class="sec-head">
-      <span class="kicker">07 — المحطة</span>
+      <span class="kicker">08 — المحطة</span>
       <h2>اتكلم مع المحطة</h2>
       <p>المحطة بترد عليك وبتساعدك في أي حاجة، وبتحوّل بين طرقها لوحدها لو حاجة وقعت.</p>
     </div>
@@ -255,6 +274,7 @@
 <script src="assets/commands.js?v=3"></script>
 <script src="assets/games.js?v=3"></script>
 <script src="assets/control.js?v=2"></script>
-<script src="assets/app.js?v=10"></script>
+<script src="assets/sonar.js?v=1"></script>
+<script src="assets/app.js?v=11"></script>
 </body>
 </html>
