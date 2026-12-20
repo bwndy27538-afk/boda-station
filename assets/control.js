@@ -1,7 +1,7 @@
 /* 𝐵𝑜𝑑𝑎 STATION — control room */
 (function(){
-  const grid = document.getElementById('sysGrid');
-  if (!grid) return;
+  const host = document.getElementById('sysSwitches');
+  if (!host) return;
   const tile = id => document.getElementById(id);
   const say = m => { if (typeof window.__toast === 'function') window.__toast(m); };
   const SYS = [
@@ -28,8 +28,7 @@
     };
     row.appendChild(b);
   });
-  const host = document.getElementById('sysSwitches');
-  if (host) host.appendChild(row);
+  host.appendChild(row);
 
   function push(){
     if (typeof window.__stationControl === 'function') window.__stationControl(state);
