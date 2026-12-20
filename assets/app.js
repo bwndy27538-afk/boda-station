@@ -446,15 +446,33 @@
     ['s4vhboms38Y','مسرح مصر · قابلها على الحقيقة'],
     ['gcKIAnmNMq0','علي ربيع · كوكتيل ضحك'],
     ['ZyJN6ltius4','أحمد حلمي · ظرف طارق'],
-    ['pWyUwu6aKMk','أحمد حلمي · كده رضا'],
+    ['pWyWwu6aKMk','أحمد حلمي · كده رضا'],
     ['UgbLo67k3MA','روتانا · أنا يتنصب عليا'],
     ['55QRtwHOI0c','روتانا · يطلعوا كام بالمصري'],
     ['IS8b0A97Q7o','محمد إمام · كوبرا'],
     ['k2lcnWfUZVY','dmc · لعبة وقلبت بجد'],
     ['3AfdcbB-vIc','حسن حسين · ماما وسيزر'],
     ['7Y7EO7Q15xg','أبو ليلى · مضحك'],
-    ['gcKIAnmNMq0','علي ربيع · ضحك تاني']
+    ['2iBulYCGN7U','محمد سعد · الدشاش'],
+    ['5iHyHDJ40aI','محمد سعد · كركر'],
+    ['AIN5-dNIvk8','روتانا · مديرك في الشغل'],
+    ['Bngbf3RjH2Q','علي ربيع · ضحك الجمهور'],
+    ['COJXgURnPDM','أحمد حلمي · لعب عيال'],
+    ['DPi4TArMto8','تياترو مصر · علي ربيع'],
+    ['GPzJiPIsNEM','روتانا · الحناوي'],
+    ['H_jn3CLpeOM','مسرح مصر · مبارزة شعرية'],
+    ['Oy0CPLnwboA','روتانا · صايع بحر'],
+    ['QH8YyD8k3NM','أحمد حلمي · ربع ساعة ضحك'],
+    ['Sz5wL0cW0qA','روتانا · مشهد معتز'],
+    ['_gyIYgYrn_g','أحمد حلمي · واحد تاني'],
+    ['gs8JM2nqHGo','محمد سعد · بوحة'],
+    ['kBo6JRxmIbg','روتانا سينما · الطفل المعجزة'],
+    ['laNTSaz86lw','روتانا · اللمبي'],
+    ['mIfPNwp38b8','روتانا · 1000 مبروك'],
+    ['wtBjZEh_jmM','محمد سعد · الكوميديا']
   ];
+  const rpS = document.querySelector('.rp-s');
+  if (rpS) rpS.textContent = REELS.length + ' فيديو كوميدي مصري';
   let reelsBuilt = false, muted = true, likeOnly = false;
   const LIKEK = 'boda.station.reels.v1';
   let liked = {};
