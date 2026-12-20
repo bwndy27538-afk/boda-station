@@ -285,3 +285,12 @@ canvas.gc{width:100%;max-width:480px;border-radius:16px;background:#060a12;borde
 .sitem.got{border-color:rgba(56,232,255,.35);background:rgba(56,232,255,.07)}
 .sitem.got b{opacity:1}
 .sitem i{position:absolute;top:2px;left:4px;font-size:9px;font-style:normal;color:var(--a1)}
+
+/* studio */
+.chiprow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.chip{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:7px 12px;
+  color:var(--dim);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.chip.on{color:var(--ink);border-color:rgba(56,232,255,.5);background:rgba(56,232,255,.1)}
+.cardwrap{margin:12px auto 14px;max-width:330px;border-radius:18px;overflow:hidden;border:1px solid var(--line);
+  box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.cardwrap canvas{display:block;width:100%;height:auto}

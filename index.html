@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=11">
+<link rel="stylesheet" href="assets/style.css?v=12">
 </head>
 <body>
 <canvas id="scene"></canvas>
@@ -208,9 +208,32 @@
     </div>
   </section>
 
+  <section id="studio" class="sec">
+    <div class="sec-head">
+      <span class="kicker">07 — الستوديو</span>
+      <h2>ستوديو المحطة</h2>
+      <p>اعمل بطاقة طاقم باسمك وانزّلها صورة، وطلع بايو جاهز لبروفايلك.</p>
+    </div>
+    <div class="card">
+      <div class="mini-head">بطاقة الطاقم</div>
+      <input id="cardName" class="inp" placeholder="اكتب اسمك…" maxlength="22">
+      <div class="chiprow" id="cardRoles"></div>
+      <div class="cardwrap"><canvas id="cardCv"></canvas></div>
+      <div class="row">
+        <button id="cardDl" class="btn primary sm">نزّل البطاقة</button>
+        <button id="cardReroll" class="btn ghost sm">رقم جديد</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="mini-head">بايو جاهز</div>
+      <input id="bioName" class="inp" placeholder="اكتب اسمك…" maxlength="18">
+      <div id="bioOut" class="zout"></div>
+    </div>
+  </section>
+
   <section id="games" class="sec">
     <div class="sec-head">
-      <span class="kicker">07 — الألعاب</span>
+      <span class="kicker">08 — الألعاب</span>
       <h2>العاب المحطة</h2>
       <p>العاب سريعة تشتغل على الموبايل والكمبيوتر من غير تحميل.</p>
     </div>
@@ -219,7 +242,7 @@
 
   <section id="chat" class="sec">
     <div class="sec-head">
-      <span class="kicker">08 — المحطة</span>
+      <span class="kicker">09 — المحطة</span>
       <h2>اتكلم مع المحطة</h2>
       <p>المحطة بترد عليك وبتساعدك في أي حاجة، وبتحوّل بين طرقها لوحدها لو حاجة وقعت.</p>
     </div>
@@ -275,6 +298,7 @@
 <script src="assets/games.js?v=3"></script>
 <script src="assets/control.js?v=2"></script>
 <script src="assets/sonar.js?v=1"></script>
+<script src="assets/studio.js?v=1"></script>
 <script src="assets/app.js?v=11"></script>
 </body>
 </html>
